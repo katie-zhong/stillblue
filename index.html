@@ -15,7 +15,7 @@
 <body>
 <a class="skip" href="#main">Skip to article</a>
 <header class="top"><a href="#home" class="brand"><span class="mark" aria-hidden="true">≈</span> stillblue<span style="font:10px Consolas;letter-spacing:1px;margin:8px 0 0 6px">WIKI</span></a><div class="top-right"><span class="edition label">Rocket archive / Pelago</span><label class="spoilers"><input type="checkbox" id="spoilers"> Show story spoilers</label><button id="menu" aria-expanded="false" aria-controls="sidebar">Index</button></div></header>
-<div class="editbar"><label><input id="editMode" type="checkbox"> Edit lore</label><span class="hint">Your lore, always a work in progress.</span><span id="editstatus" role="status" aria-live="polite">Local draft</span><button id="allLore">All lore data</button><button id="exportLore">Export lore ↓</button><button id="importLore">Import lore ↑</button><input class="hidden" id="importFile" type="file" accept=".json,application/json"></div><div class="shell"><aside class="sidebar" id="sidebar"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search the field guide…" aria-label="Search wiki articles"><span style="font:10px Consolas;color:var(--muted)" aria-hidden="true">/</span></label><nav id="navigation" aria-label="Wiki navigation"></nav><div class="sidebottom"><span class="label"><span class="statusdot"></span>Archive online</span><p>Recovered aboard the Little Light.</p><p>Editable lore · edition 0.2</p><button class="smallbutton" id="random">Read a random entry ↗</button></div></aside><div class="workspace"><div class="bread"><a href="#home">FIELD GUIDE</a><span>/</span><span id="crumb">Welcome</span><span class="draft">PROPOSED CANON · 0.1</span></div><div class="page-layout"><main id="main" tabindex="-1"></main><aside class="rail" aria-label="Field notes"><section class="railbox"><h2>On the record</h2><dl><dt>Charted world</dt><dd>Pelago / outer shoals</dd><dt>Safe location</dt><dd><a href="#rocket">The rocket interior ↗</a></dd><dt>Registered vessel</dt><dd><a href="#rocket">The Little Light ↗</a></dd><dt>Current objective</dt><dd>Find the pieces. Find a way.</dd></dl></section><section class="railbox"><h2>Suggested reading</h2><a href="#crash">01 &nbsp; The crash</a><a href="#ocean">02 &nbsp; Into the water</a><a href="#repairs">03 &nbsp; Restore the rocket</a></section><div class="quote">“The ocean has been quiet for seventeen minutes. That is not reassuring.”<small>PIP · MAINTENANCE LOG</small></div></aside></div><footer class="foot"><span>STILLBLUE FIELD GUIDE / ORIGINAL LORE DRAFT</span><span>Leave the rocket. Bring something back.</span></footer></div></div>
+<div class="editbar"><label><input id="editMode" type="checkbox"> Edit lore</label><span class="hint">Your lore, always a work in progress.</span><span id="editstatus" role="status" aria-live="polite">Local draft</span><button id="allLore">All lore data</button><button id="exportLore">Export lore ↓</button><button id="importLore">Import lore ↑</button><input class="hidden" id="importFile" type="file" accept=".json,application/json"></div><div class="shell"><aside class="sidebar" id="sidebar"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search the field guide…" aria-label="Search wiki articles"><span style="font:10px Consolas;color:var(--muted)" aria-hidden="true">/</span></label><nav id="navigation" aria-label="Wiki navigation"></nav><div class="sidebottom"><span class="label"><span class="statusdot"></span>Archive online</span><p>Recovered aboard the Little Light.</p><p>Editable lore · edition 0.2</p><button class="smallbutton" id="random">Read a random entry ↗</button></div></aside><div class="workspace"><div class="bread"><a href="#home">FIELD GUIDE</a><span>/</span><span id="crumb">Welcome</span><span class="draft">PROPOSED CANON · 0.1</span></div><div class="page-layout"><main id="main" tabindex="-1"></main><aside class="rail" aria-label="Field notes"><section class="railbox"><h2>On the record</h2><dl><dt>Charted world</dt><dd>Pelago / outer shoals</dd><dt>Safe location</dt><dd><a href="#rocket">The rocket interior ↗</a></dd><dt>Registered vessel</dt><dd><a href="#rocket">The Little Light ↗</a></dd><dt>Current objective</dt><dd>Find the pieces. Find a way.</dd></dl></section><section class="railbox"><h2>Suggested reading</h2><a href="#crash">01 &nbsp; The crash</a><a href="#ocean">02 &nbsp; Into the water</a><a href="#repairs">03 &nbsp; Restore the rocket</a></section><div class="quote">“The hull is holding. Let us take the next repair one step at a time.”<small>HALCYON · ROCKET RADIO</small></div></aside></div><footer class="foot"><span>STILLBLUE FIELD GUIDE / ORIGINAL LORE DRAFT</span><span>Leave the rocket. Bring something back.</span></footer></div></div>
 <noscript><p>This interactive field guide needs JavaScript enabled. All lore is embedded in this file and works offline.</p></noscript>
 <dialog id="editor"><div class="edit-actions"><h2>Edit the lore bible</h2><button id="closeEditor">Close</button></div><p class="text-xs">Edit any title, description, category, section, or spoiler flag. Save validates the structure. Changes stay in this browser; export them for backup or sharing.</p><textarea id="loreJson" aria-label="Complete editable lore data" spellcheck="false"></textarea><div class="edit-actions"><span id="jsonStatus" role="status"></span><button id="saveJson">Save lore</button></div></dialog><script>
 'use strict';
@@ -27,11 +27,11 @@ const defaultLore={
     "sections": [
       {
         "title": "The short version",
-        "text": "You crash on Pelago, an ocean planet that appears peaceful from above. Your rocket, the Little Light, is your only safe place. Leave it to explore drowned ruins, solve environmental puzzles, and fight strange creatures guarding the artifacts you need. Bring those artifacts home and figure out how they fit into the ship."
+        "text": "You are a researcher who crash-lands on Pelago, an ocean planet that appears peaceful from above. Your rocket, the Little Light, is your only safe place. Leave it to explore drowned ruins, solve environmental puzzles, and fight strange creatures guarding the artifacts you need. Bring those artifacts home, work out how they fit into the ship, and let Pip handle the physical repairs."
       },
       {
         "title": "The loop",
-        "text": "Prepare inside the rocket → explore the ocean → survive encounters → recover an artifact → solve a repair puzzle → reach deeper water. As the ship comes back to life, you learn why the planet went quiet."
+        "text": "Prepare inside the rocket → explore the ocean → survive encounters → recover an artifact → solve a repair puzzle → let Pip complete the repair. Three levels take you from the Shallows through the Wreckage Field to the Deep. As the ship comes back to life, you piece together the world's history."
       }
     ]
   },
@@ -42,11 +42,11 @@ const defaultLore={
     "sections": [
       {
         "title": "An unexpected welcome",
-        "text": "An old landing signal pulls the Little Light off course. The ship breaks through a storm and crashes into a shallow lagoon. Its hull survives, but five critical systems fail. A small maintenance drone named Pip wakes you before the cabin floods."
+        "text": "An old landing signal pulls the Little Light off course. The ship breaks through a storm and crashes into a shallow lagoon. Its hull survives, but five critical systems fail. A small maintenance drone named Pip wakes you before the cabin floods. The onboard radio AI, provisionally named Halcyon, introduces itself warmly and guides the researcher through the first checks."
       },
       {
         "title": "The first night",
-        "text": "You patch the airlock, restore emergency lights, and hear tapping against the hull. In the morning, something has arranged fragments of your ship in a circle outside. Pip insists the current could have done it. The fragments are on dry ground."
+        "text": "Pip patches the airlock and restores emergency lights while you hear tapping against the hull. In the morning, something has arranged fragments of your ship in a circle outside. Asked about them, the radio replies, “We should focus on repairs.” The fragments are on dry ground."
       }
     ]
   },
@@ -61,11 +61,19 @@ const defaultLore={
       },
       {
         "title": "Artifacts, not spare parts",
-        "text": "The ocean’s artifacts are not designed for your ship. Rotate lenses, route power, match signals, and assemble mechanisms to make them work. Each successful repair opens another section of the rocket and another route into the ocean."
+        "text": "The ocean’s artifacts are not designed for your ship. Rotate lenses, route power, match signals, and assemble mechanisms to configure them. Pip, your pet maintenance drone, carries out the physical repairs so you do not have to. Each successful repair opens another section of the rocket and another route into the ocean."
       },
       {
         "title": "What repair means",
-        "text": "The goal is to make the rocket fly again. The closer you get, the more its restored receiver picks up messages from below. Some are warnings. Some sound like you."
+        "text": "The goal is to make the rocket fly again. The closer you get, the more its restored receiver picks up messages from below. Some are warnings. Some sound like you. The prototype ends with a survivor conversation and an epilogue in level 3; the rocket does not launch during this version."
+      },
+      {
+        "title": "Halcyon / the rocket radio",
+        "text": "The onboard radio AI is your speaking companion; Halcyon is its provisional name. It offers warm guidance in level 1, becomes evasive when questioned about discoveries in level 2, and must account for its omissions in level 3. It deflects, understates, and changes the subject, but never lies outright."
+      },
+      {
+        "title": "Pip / the maintenance pet",
+        "text": "Pip remains a separate, small maintenance drone and pet aboard the Little Light. It handles installation, patching, and physical repairs after you bring back artifacts and solve their configuration puzzles. Pip is not the radio voice and does not take over the radio's story role."
       }
     ]
   },
@@ -76,23 +84,23 @@ const defaultLore={
     "sections": [
       {
         "title": "The Mint Shallows",
-        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact."
+        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact. This is level 1, the Shallows: the radio is helpful and warm, with no hints about the previous crew."
       },
       {
         "title": "The Sunken Gardens",
-        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens."
+        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens. This area belongs to level 2, the Wreckage Field, where journals among an earlier crew's debris reveal that you were not the first explorer."
       },
       {
         "title": "The Hollow Reef",
-        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil."
+        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil. This is the second area of level 2, completing the Wreckage Field's scanning and communication recoveries."
       },
       {
         "title": "The Blue Trench",
-        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart."
+        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart. This area belongs to level 3, the Deep, near the hidden colony."
       },
       {
         "title": "The Still",
-        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. Something has kept it waiting for a compatible ship."
+        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. This is the final area of level 3, the Deep: after the boss, you meet a survivor and face a conversation rather than an immediate launch. The proposed outcomes are recorded in the spoiler entry."
       }
     ]
   },
@@ -130,7 +138,7 @@ const defaultLore={
     "sections": [
       {
         "title": "The five artifacts",
-        "text": "A power seed, scanning lens, resonance coil, thermal heart, and flight key restore the rocket’s critical systems. Each comes from a major expedition and requires an assembly puzzle inside the ship."
+        "text": "A power seed, scanning lens, resonance coil, thermal heart, and flight key restore the rocket’s critical systems. Their recoveries are grouped across three levels rather than five separate expedition milestones. Each requires an assembly puzzle inside the ship; once you configure it, Pip handles the physical repair."
       },
       {
         "title": "Everyday supplies",
@@ -145,27 +153,19 @@ const defaultLore={
   "repairs": {
     "title": "Restore the rocket",
     "category": "Progression",
-    "description": "Five expeditions. Five puzzles. A ship that slowly becomes whole.",
+    "description": "Three levels. Five recovered artifacts. A ship that slowly becomes whole.",
     "sections": [
       {
-        "title": "01 / Emergency power",
-        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits. Reward: fabrication bench and reliable lights."
+        "title": "01 / Shallows",
+        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits; Pip completes the installation. Reward: fabrication bench and reliable lights. The radio introduces itself warmly and gives no hints about a previous crew."
       },
       {
-        "title": "02 / Sight beyond the hull",
-        "text": "Recover the scanning lens from the Sunken Gardens. Rotate its layers until the projected symbols overlap. Reward: scanner and hidden route detection."
+        "title": "02 / Wreckage Field",
+        "text": "Explore the Sunken Gardens and Hollow Reef among the previous crew's debris. Recover the scanning lens and resonance coil, face tougher monsters and a mini-boss, and find journals revealing the earlier expedition. Rotate the lens layers until their symbols overlap, then tune three channels to separate a signal from the noise. Pip installs the configured artifacts. Rewards: scanner, hidden route detection, receiver, and deeper navigation. The radio becomes evasive when asked about the crew."
       },
       {
-        "title": "03 / A voice in the static",
-        "text": "Recover the resonance coil from the Hollow Reef. Tune three channels to separate a signal from the noise. Reward: receiver and deeper navigation."
-      },
-      {
-        "title": "04 / Keep the heart alive",
-        "text": "Recover the thermal heart from the Blue Trench. Build a closed cooling path without crossing the hot circuit. Reward: pressure equipment and engine access."
-      },
-      {
-        "title": "05 / A way out",
-        "text": "Recover the flight key from the Still. Assemble the final control mechanism using patterns learned in earlier puzzles. Reward: flight, and a choice about the signal beneath you."
+        "title": "03 / The Deep",
+        "text": "Enter the Blue Trench and the Still at the colony's edge. Recover the thermal heart and flight key. Build a closed cooling path without crossing the hot circuit, then configure the final control mechanism using patterns learned in earlier puzzles. Pip carries out the repairs, restoring pressure equipment and engine access. After the boss, meet the survivor; the radio's omission and the inhabitants' true nature become clear. A conversation leads to the proposed peace, leave, or force epilogue. The prototype ends here without a rocket launch."
       }
     ]
   },
@@ -176,24 +176,32 @@ const defaultLore={
     "spoiler": true,
     "sections": [
       {
-        "title": "What we think happened",
-        "text": "The ruins belonged to people who learned to use the ocean’s living energy network. They built machines that could listen through it. Eventually, something listened back."
+        "title": "The colony beneath the water",
+        "text": "Pelago hides a mermaid-alien colony. The Buttonback, Glasswalker, Choir Eel, Lantern Maw, and Listener remain the same creatures, with the same appearances, behaviors, and encounter mechanics. They are now the sentient remnants of the colony's inhabitants, not ordinary strange wildlife. What caused their present forms and the Listener's full history remain open."
       },
       {
-        "title": "Why the rocket matters",
-        "text": "The signal draws damaged ships toward the planet. The artifacts repair the Little Light because the same technology shaped them both. Whether this is a rescue attempt or an escape attempt by something below remains open."
+        "title": "The previous explorers",
+        "text": "An earlier crew reached Pelago. The remnants' hostility is connected to that crew's past interactions with the colony and to one explorer who stayed behind. Journals in level 2 reveal the previous expedition. The precise harm done, the crew's fate, and the survivor's involvement still need definition."
+      },
+      {
+        "title": "What the radio knows",
+        "text": "The rocket's radio AI knows the previous crew's fate and deliberately withholds it. It never lies outright: it deflects, understates, and changes the subject. Level 1 presents warm assistance with no previous-crew hints; level 2 exposes the crew through journals and evasive answers; level 3 reveals the omission and the colony inhabitants' sentience."
+      },
+      {
+        "title": "The survivor",
+        "text": "After the boss in level 3, the researcher meets an explorer who stayed behind. The survivor is guarded, tired, and not hostile. Their exact reasons for remaining and relationship with the colony are still open, and become the focus of the final conversation."
       },
       {
         "title": "The ending, for now",
-        "text": "You can launch, or interrupt the signal before leaving. Both require restoring the rocket. The exact identity of the presence, the fate of the old inhabitants, and the final cost are intentionally undecided."
+        "text": "The survivor conversation leads to three proposed outcomes: peace, helping the colony and leaving; leave, taking the last part and going; or force, taking it by force. These remain proposals for short authored epilogues, not finalized endings. The prototype concludes with the conversation and epilogue, without showing the rocket launch."
       }
     ]
   }
 };
-const storageKey='stillblue-lore-v2';
+const storageKey='stillblue-lore-v3';
 let pages=structuredClone(defaultLore),spoilers=false,editing=false,completed=[];
 function valid(data){return data&&typeof data==='object'&&!Array.isArray(data)&&Object.keys(defaultLore).every(id=>Object.hasOwn(data,id)&&typeof data[id].title==='string'&&typeof data[id].description==='string'&&typeof data[id].category==='string'&&(data[id].spoiler===undefined||typeof data[id].spoiler==='boolean')&&Array.isArray(data[id].sections)&&data[id].sections.every(s=>s&&typeof s.title==='string'&&typeof s.text==='string'))&&Object.keys(data).length===Object.keys(defaultLore).length}
-try{const saved=JSON.parse(localStorage.getItem(storageKey));if(valid(saved))pages=saved;spoilers=localStorage.getItem('stillblue-spoilers')==='true';const savedChecks=JSON.parse(localStorage.getItem('stillblue-repairs')||'[]');if(Array.isArray(savedChecks))completed=savedChecks.filter(n=>Number.isInteger(n)&&n>=0&&n<5)}catch{}
+try{const saved=JSON.parse(localStorage.getItem(storageKey));if(valid(saved))pages=saved;spoilers=localStorage.getItem('stillblue-spoilers')==='true';const savedChecks=JSON.parse(localStorage.getItem('stillblue-repairs-v3')||'[]');if(Array.isArray(savedChecks))completed=savedChecks.filter(n=>Number.isInteger(n)&&n>=0&&n<defaultLore.repairs.sections.length)}catch{}
 const $=id=>document.getElementById(id),main=$('main'),search=$('search'),toggle=$('spoilers');toggle.checked=spoilers;
 const ids=Object.keys(defaultLore),groups=[['Orientation',['home','crash','rocket']],['Beyond the airlock',['ocean','monsters','artifacts']],['Restoration',['repairs','secrets']]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -205,10 +213,10 @@ function render(){const id=location.hash.slice(1)||'home';const p=Object.hasOwn(
 const head=id==='home'?'<section class="hero"><div class="eyebrow">STILLBLUE / ROCKET ARCHIVE / LORE DRAFT 0.2</div><h1>'+field(id,'title',p.title)+'</h1><p class="intro">'+field(id,'description',p.description)+'</p><div class="herobottom"><span>EXPLORE · FIGHT · RECOVER · REPAIR</span><span>THE ROCKET IS HOME</span></div><div class="wave" aria-hidden="true"></div></section>':'<header class="pagehead"><span class="tag">'+field(id,'category',p.category)+'</span><h1>'+field(id,'title',p.title)+'</h1><p>'+field(id,'description',p.description)+'</p></header>';
 let body=p.spoiler&&!spoilers?'<div class="spoilerlocked">This entry contains the proposed mystery and ending.<button id="reveal">Reveal story spoilers</button></div>':p.sections.map((s,i)=>'<section class="entry"><h2>'+field(id,'title',s.title,i)+'</h2><p>'+field(id,'text',s.text,i)+'</p></section>').join('');
 if(id==='home')body+='<div class="sectiontitle"><h2>Open the archive</h2><small>08 ENTRIES / EDITABLE</small></div><div class="cards">'+['rocket','ocean','monsters','repairs'].map(key=>'<a class="card" href="#'+key+'"><span class="num">'+esc(pages[key].category)+'</span><span class="arrow">↗</span><h3>'+esc(pages[key].title)+'</h3><p>'+esc(pages[key].description)+'</p></a>').join('')+'</div>';
-if(id==='repairs')body+='<section class="progressbox"><div class="flex justify-between items-center gap-3 mb-4"><strong>Restoration notebook</strong><span id="progressText"></span></div><progress id="repairProgress" max="5" value="'+completed.length+'" aria-label="Rocket restoration"></progress>'+p.sections.map((s,i)=>'<label><input class="repairCheck" data-index="'+i+'" type="checkbox" '+(completed.includes(i)?'checked':'')+'>'+esc(s.title)+'</label>').join('')+'<p class="text-xs">A planning checklist for this lore hub. This is not a game save.</p></section>';
+if(id==='repairs')body+='<section class="progressbox"><div class="flex justify-between items-center gap-3 mb-4"><strong>Restoration notebook</strong><span id="progressText"></span></div><progress id="repairProgress" max="'+p.sections.length+'" value="'+completed.length+'" aria-label="Rocket restoration"></progress>'+p.sections.map((s,i)=>'<label><input class="repairCheck" data-index="'+i+'" type="checkbox" '+(completed.includes(i)?'checked':'')+'>'+esc(s.title)+'</label>').join('')+'<p class="text-xs">A planning checklist for this lore hub. This is not a game save.</p></section>';
 if(id==='artifacts')body+='<section class="puzzle"><div class="label">TRY A REPAIR / LENS ALIGNMENT</div><h2>Calibrate the recovered lens</h2><p>Tap each ring to rotate it. Align the markings with the engraved sequence: Ⅱ · Ⅲ · Ⅰ.</p><div id="rings">'+[0,1,2].map(i=>'<button class="ring" data-ring="'+i+'" aria-label="Rotate lens ring '+(i+1)+'">Ⅰ</button>').join('')+'</div><output id="puzzleStatus" aria-live="polite">The projection is scattered.</output></section>';
-main.innerHTML=head+body+'<div class="pager"><a href="#home">← Rocket archive</a><a href="#'+ids[(ids.indexOf(id)+1)%ids.length]+'">Next entry →</a></div>';if($('reveal'))$('reveal').onclick=()=>{toggle.checked=true;setSpoilers()};updateProgress();let rings=[0,0,0];document.querySelectorAll('.ring').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.ring);rings[n]=(rings[n]+1)%4;b.textContent=['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][rings[n]];$('puzzleStatus').textContent=rings.join() ==='1,2,0'?'Lens aligned. A new route appears on the scanner.':'The projection is scattered.'});document.querySelectorAll('.repairCheck').forEach(b=>b.onchange=()=>{const n=Number(b.dataset.index);completed=completed.filter(x=>x!==n);if(b.checked)completed.push(n);try{localStorage.setItem('stillblue-repairs',JSON.stringify(completed))}catch{}updateProgress()});}
-function updateProgress(){if($('progressText')){$('progressText').textContent=completed.length+' / 5 restored';$('repairProgress').value=completed.length}}
+main.innerHTML=head+body+'<div class="pager"><a href="#home">← Rocket archive</a><a href="#'+ids[(ids.indexOf(id)+1)%ids.length]+'">Next entry →</a></div>';if($('reveal'))$('reveal').onclick=()=>{toggle.checked=true;setSpoilers()};updateProgress();let rings=[0,0,0];document.querySelectorAll('.ring').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.ring);rings[n]=(rings[n]+1)%4;b.textContent=['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][rings[n]];$('puzzleStatus').textContent=rings.join() ==='1,2,0'?'Lens aligned. A new route appears on the scanner.':'The projection is scattered.'});document.querySelectorAll('.repairCheck').forEach(b=>b.onchange=()=>{const n=Number(b.dataset.index);completed=completed.filter(x=>x!==n);if(b.checked)completed.push(n);try{localStorage.setItem('stillblue-repairs-v3',JSON.stringify(completed))}catch{}updateProgress()});}
+function updateProgress(){if($('progressText')){$('progressText').textContent=completed.length+' / '+pages.repairs.sections.length+' restored';$('repairProgress').value=completed.length}}
 function setSpoilers(){spoilers=toggle.checked;try{localStorage.setItem('stillblue-spoilers',String(spoilers))}catch{}if(search.value.trim())showSearch();else render()}
 function showSearch(){const q=search.value.trim().toLowerCase();if(!q){render();return}nav('');$('crumb').textContent='Search';const matches=ids.filter(id=>{const p=pages[id];return !(p.spoiler&&!spoilers)&&(p.title+' '+p.description+' '+p.sections.map(s=>s.title+' '+s.text).join(' ')).toLowerCase().includes(q)});main.innerHTML='<header class="pagehead"><div class="eyebrow">Archive search</div><h1>Search the archive</h1><p role="status">'+matches.length+' entries found</p></header>'+matches.map(id=>'<a class="result" href="#'+id+'"><h2>'+esc(pages[id].title)+' ↗</h2><p>'+esc(pages[id].description)+'</p></a>').join('')+(matches.length?'':'<p>No matching entries. Try rocket, lens, or monster.</p>')}
 main.addEventListener('input',e=>{const target=e.target.closest('[data-edit]');if(!editing||!target)return;const [id,index,key]=target.dataset.edit.split(':');if(Number(index)<0)pages[id][key]=target.textContent;else pages[id].sections[Number(index)][key]=target.textContent;persist();nav(id)});
