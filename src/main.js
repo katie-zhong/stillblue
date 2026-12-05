@@ -26,7 +26,9 @@ const world = new THREE.Group();
 scene.add(world);
 scene.add(new THREE.HemisphereLight('#b9f5f4', '#123347', 2.2));
 const keyLight = new THREE.DirectionalLight('#c1f4ed', 2.5);
-keyLight.position.set(-8, 14, 7); keyLight.castShadow = true; scene.add(keyLight);
+keyLight.position.set(-8, 14, 7); keyLight.castShadow = true;
+Object.assign(keyLight.shadow.camera,{left:-34,right:34,top:34,bottom:-34}); keyLight.shadow.mapSize.set(2048,2048); keyLight.shadow.bias=-0.0005;
+scene.add(keyLight);
 
 const mat = (color, roughness=0.8, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const floorMat = mat('#153d4c');
@@ -63,23 +65,29 @@ for(let i=0;i<3;i++){const leg=box(pip,[.12,.45,.12],trimMat,[2+(i-1)*.3,.38,1.7
 
 // Outside view: shallow reef basin, luminous salvage, and a distant landmark.
 const ocean = new THREE.Group(); world.add(ocean); ocean.visible=true;
-const seabed = new THREE.Mesh(new THREE.PlaneGeometry(100,100,24,24),mat('#17485a'));
+const seabed = new THREE.Mesh(new THREE.PlaneGeometry(260,260,24,24),mat('#17485a'));
 seabed.rotation.x=-Math.PI/2; seabed.position.y=-1; seabed.receiveShadow=true; ocean.add(seabed);
+// Keep rocks clear of the spawn point, the rocket and the recoverable parts.
+const clearSpots=[[0,2],[0,4.5],[5,-7],[-8,-16],[11,-22]];
 for(let i=0;i<58;i++){
   const x=(Math.random()-.5)*52,z=(Math.random()-.5)*52;
+  if(clearSpots.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<2.6))continue;
   const rock=sphere(ocean,.35+Math.random()*.8,mat(i%3?'#176078':'#287a79'),[x,-.55,z],9);
   rock.scale.set(1+Math.random(),.45+Math.random()*.7,1+Math.random());
+  rock.position.y=-1+rock.geometry.parameters.radius*rock.scale.y*.35; // partly sunk into the seabed
 }
 for(let i=0;i<26;i++){
  const x=(Math.random()-.5)*45,z=(Math.random()-.5)*45;
- const kelp=box(ocean,[.09,1.2+Math.random()*2,.09],mat(i%2?'#37a88c':'#3d9f9d'),[x,.3,z]);
+ const h=1.2+Math.random()*2;
+ const kelp=box(ocean,[.09,h,.09],mat(i%2?'#37a88c':'#3d9f9d'),[x,-1+h/2-.05,z]);
  kelp.rotation.z=(Math.random()-.5)*.35;
 }
 // Home Base landmark
-const rocket=new THREE.Group(); ocean.add(rocket); rocket.position.set(0,0,-13);
+const homePos={x:0,z:4.5};
+const rocket=new THREE.Group(); ocean.add(rocket); rocket.position.set(homePos.x,1.175,homePos.z);
 const hull=sphere(rocket,1.5,mat('#d3dfd3',.35,.3),[0,0,0],20); hull.scale.set(.75,1.65,.75);
 const nose=new THREE.Mesh(new THREE.ConeGeometry(.72,1.2,16),mat('#9bd5c6',.3,.25)); nose.position.y=2.55; rocket.add(nose);
-for(let i=0;i<3;i++){const fin=box(rocket,[.15,.9,.65],mat('#d07d69'),[(i-1)*.72,-.55,0]);fin.rotation.z=(i-1)*-.35;}
+for(let i=0;i<3;i++){const a=i*Math.PI*2/3;box(rocket,[.6,.9,.12],mat('#d07d69'),[Math.cos(a)*1.05,-1.7,Math.sin(a)*1.05],[0,-a,0]);}
 const beacon=new THREE.PointLight('#70e7cf',4,15); beacon.position.set(0,2,0); rocket.add(beacon);
 // Three recoverable parts make the first expedition loop repeatable.
 const partPositions=[[5,1.1,-7],[-8,1.1,-16],[11,1.1,-22]];
@@ -95,7 +103,7 @@ const saved=(()=>{try{return JSON.parse(localStorage.getItem(saveKey)||'{}')}cat
 const progress={partsFound:Number.isInteger(saved.partsFound)?saved.partsFound:0,repaired:Number.isInteger(saved.repaired)?saved.repaired:0};
 const player={x:0,z:2,yaw:0,oxygen:100,carried:false,view:'ocean'};
 const keys=new Set(); let mouseDown=false,lastX=0,lastY=0,interactHint=false;
-const homeDistance=()=>Math.hypot(player.x,player.z+13);
+const homeDistance=()=>Math.hypot(player.x-homePos.x,player.z-homePos.z);
 const currentPart=()=>artifacts[progress.repaired];
 const persist=()=>{try{localStorage.setItem(saveKey,JSON.stringify(progress))}catch{}};
 const updateHud=()=>{
@@ -107,7 +115,7 @@ const syncArtifacts=()=>artifacts.forEach((artifact,i)=>{artifact.visible=i===pr
 const changeView = view => {
  if(view===player.view)return; player.view=view; const inOcean=view==='ocean'; cabin.visible=!inOcean; ocean.visible=inOcean;
  toggle.setAttribute('aria-label',inOcean?'Return to Home Base':'Enter the ocean'); toggle.title=inOcean?'Return to Home Base':'Enter the ocean'; toggle.textContent=inOcean?'⌂':'↗';
- interactButton.style.display='grid';
+ if(!inOcean) player.oxygen=100;
  camera.position.set(inOcean?player.x:0,inOcean?2.4:2.2,inOcean?player.z:7);
  if(!inOcean) camera.lookAt(0,2,-4);
  scene.background.set(inOcean?'#0b3a53':'#102f42'); scene.fog.color.set(inOcean?'#0b3a53':'#102f42');
@@ -115,7 +123,8 @@ const changeView = view => {
 };
 toggle.addEventListener('click',()=>{
   if(player.view==='home'){changeView('ocean');return;}
-  if(homeDistance()<3){if(player.carried){progress.partsFound+=1;player.carried=false;persist();syncArtifacts();}changeView('home');}
+  if(homeDistance()<3){if(player.carried){progress.partsFound+=1;player.carried=false;persist();syncArtifacts();}changeView('home');return;}
+  toggle.classList.remove('denied');void toggle.offsetWidth;toggle.classList.add('denied');
 });
 interactButton.addEventListener('click',interact);
 function interact(){
@@ -134,7 +143,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(!mouseDown||player.vie
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);
  if(player.view==='ocean'){
    let f=0,s=0;if(keys.has('w')||keys.has('arrowup'))f=1;if(keys.has('s')||keys.has('arrowdown'))f=-1;if(keys.has('a')||keys.has('arrowleft'))s=-1;if(keys.has('d')||keys.has('arrowright'))s=1;
-   const speed=5*dt,dx=Math.sin(player.yaw)*f+Math.cos(player.yaw)*s,dz=-Math.cos(player.yaw)*f+Math.sin(player.yaw)*s;
+   const speed=5*dt,dx=-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s,dz=-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s;
    player.x=THREE.MathUtils.clamp(player.x+dx*speed,-24,24);player.z=THREE.MathUtils.clamp(player.z+dz*speed,-27,24);
    player.oxygen=Math.max(0,player.oxygen-dt*.65); if(player.oxygen===0){player.x=0;player.z=2;player.oxygen=100;player.carried=false;syncArtifacts();statusEl.textContent='↺';setTimeout(()=>statusEl.textContent='',1200);}
    camera.position.set(player.x,2.4,player.z);camera.rotation.set(0,player.yaw,0);
