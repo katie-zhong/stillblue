@@ -1,0 +1,8 @@
+{
+  "provider": "Microsoft Edge online neural speech via edge-tts",
+  "voice": "en-US-JennyNeural",
+  "rate": "-3%",
+  "pitch": "+0Hz",
+  "purpose": "Local voice review",
+  "source_docs": "https://github.com/rany2/edge-tts"
+}

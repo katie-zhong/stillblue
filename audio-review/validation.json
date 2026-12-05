@@ -1,0 +1,401 @@
+[
+  {
+    "id": "amb_shallows",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.4,
+    "loop_boundary_jump": 0.007935
+  },
+  {
+    "id": "amb_wreckage",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.4,
+    "loop_boundary_jump": 0.004669
+  },
+  {
+    "id": "amb_deep",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.4,
+    "loop_boundary_jump": 0.001831
+  },
+  {
+    "id": "amb_rocket_interior",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.4,
+    "loop_boundary_jump": 0.005615
+  },
+  {
+    "id": "music_safe_harbor",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.77,
+    "loop_boundary_jump": 0.004028
+  },
+  {
+    "id": "music_uncertain_depths",
+    "passed": true,
+    "frames": 768000,
+    "peak_dbfs": -12.77,
+    "loop_boundary_jump": 0.000793
+  },
+  {
+    "id": "creature_shallows_chitter",
+    "passed": true,
+    "frames": 176003,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_shallows_lunge",
+    "passed": true,
+    "frames": 149996,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_wreckage_growl",
+    "passed": true,
+    "frames": 312473,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_deep_call",
+    "passed": true,
+    "frames": 376109,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_boss_warning",
+    "passed": true,
+    "frames": 381362,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "hull_creak",
+    "passed": true,
+    "frames": 112000,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "hull_three_knocks",
+    "passed": true,
+    "frames": 96000,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "distant_hull_impact",
+    "passed": true,
+    "frames": 73600,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "swim_stroke_1",
+    "passed": true,
+    "frames": 17600,
+    "peak_dbfs": -9.9,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "swim_stroke_2",
+    "passed": true,
+    "frames": 17600,
+    "peak_dbfs": -9.9,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "swim_stroke_3",
+    "passed": true,
+    "frames": 17600,
+    "peak_dbfs": -9.9,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "metal_step_1",
+    "passed": true,
+    "frames": 12160,
+    "peak_dbfs": -8.4,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "metal_step_2",
+    "passed": true,
+    "frames": 12160,
+    "peak_dbfs": -8.4,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "water_entry",
+    "passed": true,
+    "frames": 44800,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "airlock_cycle",
+    "passed": true,
+    "frames": 80000,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "attack_swing",
+    "passed": true,
+    "frames": 13440,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "attack_hit",
+    "passed": true,
+    "frames": 20800,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "player_damage",
+    "passed": true,
+    "frames": 25600,
+    "peak_dbfs": -5.19,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "repair_turn",
+    "passed": true,
+    "frames": 24000,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "repair_lock",
+    "passed": true,
+    "frames": 16000,
+    "peak_dbfs": -7.54,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_open",
+    "passed": true,
+    "frames": 8320,
+    "peak_dbfs": -11.06,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_close",
+    "passed": true,
+    "frames": 5760,
+    "peak_dbfs": -12.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "ui_focus",
+    "passed": true,
+    "frames": 3200,
+    "peak_dbfs": -13.98,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "ui_confirm",
+    "passed": true,
+    "frames": 7360,
+    "peak_dbfs": -10.46,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "ui_denied",
+    "passed": true,
+    "frames": 8960,
+    "peak_dbfs": -11.06,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "artifact_pickup",
+    "passed": true,
+    "frames": 49920,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "repair_complete",
+    "passed": true,
+    "frames": 56960,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "journal_found",
+    "passed": true,
+    "frames": 42880,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "oxygen_50",
+    "passed": true,
+    "frames": 35840,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "oxygen_25",
+    "passed": true,
+    "frames": 42880,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "oxygen_10",
+    "passed": true,
+    "frames": 49920,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "base_alert",
+    "passed": true,
+    "frames": 49920,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "level_restart",
+    "passed": true,
+    "frames": 49920,
+    "peak_dbfs": -7.96,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_intro",
+    "passed": true,
+    "frames": 138446,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_shallows",
+    "passed": true,
+    "frames": 146293,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_oxygen_50",
+    "passed": true,
+    "frames": 97755,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_oxygen_25",
+    "passed": true,
+    "frames": 111497,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_oxygen_10",
+    "passed": true,
+    "frames": 96378,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_base_damage",
+    "passed": true,
+    "frames": 123386,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_artifact",
+    "passed": true,
+    "frames": 120926,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_return",
+    "passed": true,
+    "frames": 118847,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_retry",
+    "passed": true,
+    "frames": 118980,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_say_again",
+    "passed": true,
+    "frames": 40773,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_wreckage",
+    "passed": true,
+    "frames": 111460,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "radio_deep",
+    "passed": true,
+    "frames": 124567,
+    "peak_dbfs": -5.04,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "start_here_shallows_mix",
+    "passed": true,
+    "frames": 1920000,
+    "peak_dbfs": -3.1,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_wounded_cry",
+    "passed": true,
+    "frames": 231225,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_distant_roar",
+    "passed": true,
+    "frames": 407384,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_close_growl",
+    "passed": true,
+    "frames": 270555,
+    "peak_dbfs": -5.35,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "creature_cries_showcase",
+    "passed": true,
+    "frames": 1216000,
+    "peak_dbfs": -4.44,
+    "loop_boundary_jump": 0.0
+  },
+  {
+    "id": "ship_projector_voice_preview",
+    "passed": true,
+    "frames": 320320,
+    "peak_dbfs": -4.15,
+    "loop_boundary_jump": 0.0
+  }
+]

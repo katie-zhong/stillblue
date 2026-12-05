@@ -1,0 +1,47 @@
+{
+  "source": "../../creatures/creature_wounded_cry.wav",
+  "source_sha256": "7d9109256ad0ce23d7a30dcffd634cb49538333d856220500dc67cf41d0b65ac",
+  "variants": [
+    {
+      "id": "00_current_matched",
+      "title": "Current creature cry (volume-matched)",
+      "description": "The existing recorded-howl design, unchanged except comparison playback level.",
+      "file": "00_current_matched.wav",
+      "duration": 7.226,
+      "peak_dbfs": -12.82,
+      "rms_dbfs": -23.0,
+      "montage_start": 0
+    },
+    {
+      "id": "01_breath_whistle",
+      "title": "A \u2014 Breath and whistle",
+      "description": "Closest to the current cry: added airy, unstable whistle pressure.",
+      "file": "01_breath_whistle.wav",
+      "duration": 7.226,
+      "peak_dbfs": -10.24,
+      "rms_dbfs": -23.0,
+      "montage_start": 8.526
+    },
+    {
+      "id": "02_death_whistle",
+      "title": "B \u2014 Screaming whistle",
+      "description": "Stronger rushing breath and shifting resonances; the cry remains underneath.",
+      "file": "02_death_whistle.wav",
+      "duration": 7.226,
+      "peak_dbfs": -6.82,
+      "rms_dbfs": -23.0,
+      "montage_start": 17.052
+    },
+    {
+      "id": "03_spectral_shriek",
+      "title": "C \u2014 Hollow shriek",
+      "description": "Most stylized: turbulent shriek with a distant hollow reflection.",
+      "file": "03_spectral_shriek.wav",
+      "duration": 7.226,
+      "peak_dbfs": -6.76,
+      "rms_dbfs": -23.0,
+      "montage_start": 25.577
+    }
+  ],
+  "active_assets_unchanged": true
+}

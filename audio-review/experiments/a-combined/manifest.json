@@ -1,0 +1,30 @@
+{
+  "variants": [
+    {
+      "title": "Original A",
+      "file": "01_original_A.wav",
+      "duration_seconds": 7.226,
+      "peak_dbfs": -10.41,
+      "rms_dbfs": -23.17
+    },
+    {
+      "title": "Refined A",
+      "file": "02_refined_A.wav",
+      "duration_seconds": 4.7,
+      "peak_dbfs": -5.19,
+      "rms_dbfs": -23.17
+    },
+    {
+      "title": "Combined A",
+      "file": "03_combined_A.wav",
+      "duration_seconds": 6.31,
+      "peak_dbfs": -7.57,
+      "rms_dbfs": -23.17
+    }
+  ],
+  "construction": "Original A 0\u20132.55 seconds, then refined A from 0.77 seconds, with a short faded overlap.",
+  "sources": [
+    "../a-refined/01_original_A.wav",
+    "../a-refined/02_refined_A.wav"
+  ]
+}

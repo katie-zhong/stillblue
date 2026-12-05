@@ -1,0 +1,14 @@
+﻿[
+ {"id":"radio_intro","text":"You're awake. Good. Stay close to the rocket while your systems recover.","event":"intro","stage":1},
+ {"id":"radio_shallows","text":"Your first objective is in the shallows. Recover the part, then bring it home.","event":"level_start","stage":1},
+ {"id":"radio_oxygen_50","text":"Oxygen at half. Keep your route home in mind.","event":"oxygen_threshold_50","stage":1},
+ {"id":"radio_oxygen_25","text":"Oxygen at twenty five percent. Start heading back.","event":"oxygen_threshold_25","stage":1},
+ {"id":"radio_oxygen_10","text":"Oxygen critical. Return to the rocket now.","event":"oxygen_threshold_10","stage":1},
+ {"id":"radio_base_damage","text":"The hull is taking damage. Check your base status when you're clear.","event":"base_damaged","stage":1},
+ {"id":"radio_artifact","text":"Part secured. Bring it back. I'll prepare the repair station.","event":"artifact_collected","stage":1},
+ {"id":"radio_return","text":"You're back. Air supply restored. Let's see what you found.","event":"returned_to_base","stage":1},
+ {"id":"radio_retry","text":"Systems reset. Take a breath. We can try that again.","event":"level_restart","stage":1},
+ {"id":"radio_say_again","text":"Say again?","event":"unrecognized_voice","stage":1},
+ {"id":"radio_wreckage","text":"Debris ahead. Keep your light on the gaps between the hulls.","event":"level_start","stage":2},
+ {"id":"radio_deep","text":"Signal is weak down here. Keep moving. I'll stay on the channel.","event":"level_start","stage":3}
+]
