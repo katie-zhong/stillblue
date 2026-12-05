@@ -20,6 +20,7 @@ scene.background = new THREE.Color('#0b3a53');
 scene.fog = new THREE.FogExp2('#0b3a53', 0.025);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 160);
 camera.position.set(0, 2.2, 7);
+camera.lookAt(0, 2, -4);
 const clock = new THREE.Clock();
 const world = new THREE.Group();
 scene.add(world);
@@ -43,12 +44,13 @@ const sphere = (parent, radius, material, position, segments=16) => {
 };
 
 // Home view: a compact cabin with a broad ocean-facing viewport.
-const cabin = new THREE.Group(); world.add(cabin);
+const cabin = new THREE.Group(); world.add(cabin); cabin.visible=false;
 box(cabin,[9,.35,8],floorMat,[0,0,0]);
-box(cabin,[9,4,.3],wallMat,[0,2,-4]);
+box(cabin,[9,8,.3],wallMat,[0,4,-4]);
 box(cabin,[.3,4,8],wallMat,[-4.5,2,0]);
 box(cabin,[.3,4,8],wallMat,[4.5,2,0]);
-box(cabin,[9,.25,8],trimMat,[0,4,0]);
+// Close the cabin above the camera so the Home Base view reads as an interior.
+box(cabin,[9,.25,18],floorMat,[0,4,1]);
 // panoramic porthole and frame
 const port = new THREE.Mesh(new THREE.PlaneGeometry(5.4,2.7),glassMat); port.position.set(0,2.55,-3.78); cabin.add(port);
 box(cabin,[5.8,.18,.2],trimMat,[0,1.12,-3.65]); box(cabin,[5.8,.18,.2],trimMat,[0,3.98,-3.65]);
@@ -60,7 +62,7 @@ const pip = new THREE.Group(); cabin.add(pip); sphere(pip,.38,mat('#d9ebe0',.3,.
 for(let i=0;i<3;i++){const leg=box(pip,[.12,.45,.12],trimMat,[2+(i-1)*.3,.38,1.72]);leg.rotation.z=(i-1)*.18;}
 
 // Outside view: shallow reef basin, luminous salvage, and a distant landmark.
-const ocean = new THREE.Group(); world.add(ocean); ocean.visible=false;
+const ocean = new THREE.Group(); world.add(ocean); ocean.visible=true;
 const seabed = new THREE.Mesh(new THREE.PlaneGeometry(100,100,24,24),mat('#17485a'));
 seabed.rotation.x=-Math.PI/2; seabed.position.y=-1; seabed.receiveShadow=true; ocean.add(seabed);
 for(let i=0;i<58;i++){
@@ -91,7 +93,7 @@ const artifacts=partPositions.map(([x,y,z],i)=>{
 const saveKey='stillblue-game-v1';
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(saveKey)||'{}')}catch{return {}}})();
 const progress={partsFound:Number.isInteger(saved.partsFound)?saved.partsFound:0,repaired:Number.isInteger(saved.repaired)?saved.repaired:0};
-const player={x:0,z:2,yaw:0,oxygen:100,carried:false,view:'home'};
+const player={x:0,z:2,yaw:0,oxygen:100,carried:false,view:'ocean'};
 const keys=new Set(); let mouseDown=false,lastX=0,lastY=0,interactHint=false;
 const homeDistance=()=>Math.hypot(player.x,player.z+13);
 const currentPart=()=>artifacts[progress.repaired];
@@ -107,6 +109,7 @@ const changeView = view => {
  toggle.setAttribute('aria-label',inOcean?'Return to Home Base':'Enter the ocean'); toggle.title=inOcean?'Return to Home Base':'Enter the ocean'; toggle.textContent=inOcean?'⌂':'↗';
  interactButton.style.display='grid';
  camera.position.set(inOcean?player.x:0,inOcean?2.4:2.2,inOcean?player.z:7);
+ if(!inOcean) camera.lookAt(0,2,-4);
  scene.background.set(inOcean?'#0b3a53':'#102f42'); scene.fog.color.set(inOcean?'#0b3a53':'#102f42');
  statusEl.textContent=''; updateHud(); syncArtifacts();
 };
