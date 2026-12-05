@@ -84,50 +84,54 @@ const defaultLore={
     "sections": [
       {
         "title": "The Mint Shallows",
-        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact. This is level 1, the Shallows: the radio is helpful and warm, with no hints about the previous crew."
+        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact. This is level 1, the Shallows: the radio is helpful and warm, with no hints about the previous crew. Encounters: Buttonback and Shellskip, the two easy monsters."
       },
       {
         "title": "The Sunken Gardens",
-        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens. This area belongs to level 2, the Wreckage Field, where journals among an earlier crew's debris reveal that you were not the first explorer."
+        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens. This area belongs to level 2, the Wreckage Field, where journals among an earlier crew's debris reveal that you were not the first explorer. Encounters: Glasswalker, one of level 2's two hard monsters."
       },
       {
         "title": "The Hollow Reef",
-        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil. This is the second area of level 2, completing the Wreckage Field's scanning and communication recoveries."
+        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil. This is the second area of level 2, completing the Wreckage Field's scanning and communication recoveries. Encounters: Choir Eel, the other hard monster of level 2."
       },
       {
         "title": "The Blue Trench",
-        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart. This area belongs to level 3, the Deep, near the hidden colony."
+        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart. This area belongs to level 3, the Deep, near the hidden colony. The Lantern Maw is a very hard encounter."
       },
       {
         "title": "The Still",
-        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. This is the final area of level 3, the Deep: after the boss, you meet a survivor and face a conversation rather than an immediate launch. The proposed outcomes are recorded in the spoiler entry."
+        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. This is the final area of level 3, the Deep: after the boss, you meet a survivor and face a conversation rather than an immediate launch. The proposed outcomes are recorded in the spoiler entry. The Listener is the second very hard encounter and the final boss."
       }
     ]
   },
   "monsters": {
     "title": "Things in the water",
     "category": "Creatures",
-    "description": "Strange shapes, recognizable tells, and very few comforting explanations.",
+    "description": "Six unsettling encounters. Two easy, two hard, and two very hard, assigned across three levels.",
     "sections": [
       {
-        "title": "01 / Buttonback",
-        "text": "A round, mint-colored scavenger that snaps open into a ring of teeth when approached. Its shell closes before it lunges. Dodge the lunge, then strike the exposed underside. First encountered in the shallows."
+        "title": "01 / Buttonback · Easy · Level 1",
+        "text": "A round, mint-colored scavenger that snaps open into a ring of teeth when approached. Its shell closes before it lunges. Dodge the lunge, then strike the exposed underside. First encountered in the shallows. Difficulty: slow, clearly signaled lunges with a long recovery. Usually encountered alone."
       },
       {
-        "title": "02 / Glasswalker",
-        "text": "A thin creature seen most clearly in reflections. It copies your last movement with a delay. Bait it into a lit chamber, then attack while it tries to repeat a movement it cannot complete."
+        "title": "02 / Shellskip · Easy · Level 1",
+        "text": "A small turquoise figure tucked inside a spiral shell, with pale hands where its feelers should be. It skips across the seabed in straight bursts. Its shell clicks twice before each dash; step aside and strike while it struggles to turn."
       },
       {
-        "title": "03 / Choir Eel",
-        "text": "Several bodies share one shifting voice. Their call charges nearby reef growths. Interrupt the glowing lead eel to stop the others from striking together."
+        "title": "03 / Glasswalker · Hard · Level 2",
+        "text": "A thin creature seen most clearly in reflections. It copies your last movement with a delay. Bait it into a lit chamber, then attack while it tries to repeat a movement it cannot complete. Difficulty: it copies a short sequence of your movements, then attacks from the reflected position. Use the room's lights to locate it; its vulnerable window is brief."
       },
       {
-        "title": "04 / Lantern Maw",
-        "text": "A small friendly light leads through the trench. Behind it is an enormous mouth. Extinguish your lamp to break its pursuit, then use powered ruins to expose its vulnerable gills."
+        "title": "04 / Choir Eel · Hard · Level 2",
+        "text": "Several bodies share one shifting voice. Their call charges nearby reef growths. Interrupt the glowing lead eel to stop the others from striking together. Difficulty: the lead voice shifts between bodies, and overlapping calls trigger staggered attacks. Identify the glowing singer and interrupt it before the chorus completes."
       },
       {
-        "title": "05 / The Listener",
-        "text": "It never appears on the scanner. It answers knocks against the rocket from the other side. Its nature belongs to the ending, and is deliberately undecided in this draft."
+        "title": "05 / Lantern Maw · Very hard · Level 3",
+        "text": "A small friendly light leads through the trench. Behind it is an enormous mouth. Extinguish your lamp to break its pursuit, then use powered ruins to expose its vulnerable gills. Difficulty: several false lights conceal its approach. Alternate darkness for evasion with timed power bursts to expose its gills, then attack before it closes them."
+      },
+      {
+        "title": "06 / The Listener · Very hard · Level 3",
+        "text": "It never appears on the scanner. It answers knocks against the rocket from the other side. Its nature belongs to the ending, and is deliberately undecided in this draft. Difficulty: the final boss follows sound rather than scanner readings. Its knocks precede attacks; distinguish their rhythm, stop moving during its listening pauses, and lure it toward resonant structures to expose a brief opening. Its presence at the rocket remains part of the mystery."
       }
     ]
   },
@@ -157,15 +161,15 @@ const defaultLore={
     "sections": [
       {
         "title": "01 / Shallows",
-        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits; Pip completes the installation. Reward: fabrication bench and reliable lights. The radio introduces itself warmly and gives no hints about a previous crew."
+        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits; Pip completes the installation. Reward: fabrication bench and reliable lights. The radio introduces itself warmly and gives no hints about a previous crew. Face the Buttonback and Shellskip, the level's two easy monsters."
       },
       {
         "title": "02 / Wreckage Field",
-        "text": "Explore the Sunken Gardens and Hollow Reef among the previous crew's debris. Recover the scanning lens and resonance coil, face tougher monsters and a mini-boss, and find journals revealing the earlier expedition. Rotate the lens layers until their symbols overlap, then tune three channels to separate a signal from the noise. Pip installs the configured artifacts. Rewards: scanner, hidden route detection, receiver, and deeper navigation. The radio becomes evasive when asked about the crew."
+        "text": "Explore the Sunken Gardens and Hollow Reef among the previous crew's debris. Recover the scanning lens and resonance coil, face tougher monsters and a mini-boss, and find journals revealing the earlier expedition. Rotate the lens layers until their symbols overlap, then tune three channels to separate a signal from the noise. Pip installs the configured artifacts. Rewards: scanner, hidden route detection, receiver, and deeper navigation. The radio becomes evasive when asked about the crew. Face the Glasswalker and Choir Eel, the level's two hard monsters; the Choir Eel serves as the mini-boss."
       },
       {
         "title": "03 / The Deep",
-        "text": "Enter the Blue Trench and the Still at the colony's edge. Recover the thermal heart and flight key. Build a closed cooling path without crossing the hot circuit, then configure the final control mechanism using patterns learned in earlier puzzles. Pip carries out the repairs, restoring pressure equipment and engine access. After the boss, meet the survivor; the radio's omission and the inhabitants' true nature become clear. A conversation leads to the proposed peace, leave, or force epilogue. The prototype ends here without a rocket launch."
+        "text": "Enter the Blue Trench and the Still at the colony's edge. Recover the thermal heart and flight key. Build a closed cooling path without crossing the hot circuit, then configure the final control mechanism using patterns learned in earlier puzzles. Pip carries out the repairs, restoring pressure equipment and engine access. After the boss, meet the survivor; the radio's omission and the inhabitants' true nature become clear. A conversation leads to the proposed peace, leave, or force epilogue. The prototype ends here without a rocket launch. Face the Lantern Maw and the Listener, the two very hard monsters; the Listener is the final boss before the survivor conversation."
       }
     ]
   },
@@ -177,7 +181,7 @@ const defaultLore={
     "sections": [
       {
         "title": "The colony beneath the water",
-        "text": "Pelago hides a mermaid-alien colony. The Buttonback, Glasswalker, Choir Eel, Lantern Maw, and Listener remain the same creatures, with the same appearances, behaviors, and encounter mechanics. They are now the sentient remnants of the colony's inhabitants, not ordinary strange wildlife. What caused their present forms and the Listener's full history remain open."
+        "text": "Pelago hides a mermaid-alien colony. The Buttonback, Glasswalker, Choir Eel, Lantern Maw, and Listener retain their identities, joined by the Shellskip. Their established appearances and signature behaviors remain, with difficulty scaled to their assigned levels. They are now the sentient remnants of the colony's inhabitants, not ordinary strange wildlife. What caused their present forms and the Listener's full history remain open."
       },
       {
         "title": "The previous explorers",
@@ -198,7 +202,7 @@ const defaultLore={
     ]
   }
 };
-const storageKey='stillblue-lore-v3';
+const storageKey='stillblue-lore-v4';
 let pages=structuredClone(defaultLore),spoilers=false,editing=false,completed=[];
 function valid(data){return data&&typeof data==='object'&&!Array.isArray(data)&&Object.keys(defaultLore).every(id=>Object.hasOwn(data,id)&&typeof data[id].title==='string'&&typeof data[id].description==='string'&&typeof data[id].category==='string'&&(data[id].spoiler===undefined||typeof data[id].spoiler==='boolean')&&Array.isArray(data[id].sections)&&data[id].sections.every(s=>s&&typeof s.title==='string'&&typeof s.text==='string'))&&Object.keys(data).length===Object.keys(defaultLore).length}
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(valid(saved))pages=saved;spoilers=localStorage.getItem('stillblue-spoilers')==='true';const savedChecks=JSON.parse(localStorage.getItem('stillblue-repairs-v3')||'[]');if(Array.isArray(savedChecks))completed=savedChecks.filter(n=>Number.isInteger(n)&&n>=0&&n<defaultLore.repairs.sections.length)}catch{}
