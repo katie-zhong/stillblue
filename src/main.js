@@ -10,6 +10,7 @@ const $ = s => document.querySelector(s);
 const canvas = $('#world'), ctx = canvas.getContext('2d');
 const toggle = $('#view-toggle'), interactBtn = $('#interact'), attackBtn = $('#attack');
 const keys = new Set();
+let pointerAim = null;
 
 const ocean = createOcean(handle);
 const hud = createHud({ onMapToggle: open => { state.mapOpen = open; audio.play('focus', { volume: .4 }); } });
@@ -85,9 +86,19 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
-addEventListener('pointerdown', () => audio.unlock());
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pointerAim = null; audio.unlock(); });
+function aimAtPointer() {
+  if (!pointerAim || state.view !== 'ocean') return;
+  const cam = camera();
+  ocean.aim((pointerAim.x - cam.w / 2) / cam.scale + cam.x, (pointerAim.y - cam.h / 2) / cam.scale + cam.y);
+}
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  pointerAim = { x: e.clientX, y: e.clientY };
+  aimAtPointer();
+});
 canvas.addEventListener('pointerdown', e => {
-  if (state.view !== 'ocean') return;
+  if (state.view !== 'ocean' || state.mapOpen) return;
   const cam = camera();
   ocean.attack((e.clientX - cam.w / 2) / cam.scale + cam.x, (e.clientY - cam.h / 2) / cam.scale + cam.y);
 });
@@ -128,6 +139,7 @@ function frame(now) {
     if (keys.has('d') || keys.has('arrowright')) input.x += 1;
   }
   ocean.update(dt, input);
+  aimAtPointer();
   if (state.view === 'ocean') ocean.render(ctx, camera());
   else rocket.update(dt, keys);
   hud.update(dt, rocket.view);

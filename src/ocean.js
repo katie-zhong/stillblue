@@ -101,10 +101,17 @@ export function createOcean(emit) {
     if (p.hp <= 0) emit('blackout');
   }
 
+  function aim(towardX, towardY) {
+    const p = player(), dx = towardX - p.x, dy = towardY - p.y;
+    if (inOcean() && Number.isFinite(dx) && Number.isFinite(dy) && Math.hypot(dx, dy) > 1) {
+      p.heading = (angleTo(dx, dy) + 360) % 360;
+    }
+  }
+
   function attack(towardX, towardY) {
     const p = player();
     if (p.attackCd > 0 || !inOcean()) return;
-    if (towardX !== undefined) p.heading = (angleTo(towardX - p.x, towardY - p.y) + 360) % 360;
+    if (towardX !== undefined) aim(towardX, towardY);
     p.attackCd = PLAYER.attack.cooldown; p.swingT = 0.18;
     emit('swing');
     let hit = false;
@@ -374,5 +381,5 @@ export function createOcean(emit) {
     ctx.moveTo(x, y - s * 1.4); ctx.lineTo(x + s * k, y); ctx.lineTo(x, y + s * 1.4); ctx.lineTo(x - s * k, y); ctx.closePath(); ctx.fill();
   }
 
-  return { update, render, attack, interact, nearHatch, nearPart, monsters, gems, rocks };
+  return { update, render, aim, attack, interact, nearHatch, nearPart, monsters, gems, rocks };
 }
