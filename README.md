@@ -2,6 +2,15 @@
 
 A small single-player 2D browser game about crash-landing, exploring a planet, building a base, and repairing a rocket.
 
+## Playable prototype (2D)
+
+`npm install && npm run dev`, then open the printed URL. The game is top-down 2D on a plain canvas; placeholder shapes stand in for art.
+
+- **Ocean:** WASD/arrows swim, Space or click attacks, E picks up the glowing part or enters the rocket at the dashed ring. M or the minimap opens the full map. Oxygen drains faster in deeper water; at zero, health drains.
+- **Rocket:** drag, A/D, the side arrows or the mouse wheel pan the 360° room. Stations: window (live outside view), dashboard (vitals, parts, next task, install), trophy cabinet (hover for counts), creature photo wall, hatch. Entering refills oxygen with sound and heals over time.
+- **Code:** `src/data.js` world and tuning, `src/state.js` saved state, `src/ocean.js` simulation and drawing, `src/rocket.js` interior, `src/hud.js` compass and maps, `src/audio.js` sounds from `audio-review/`.
+- **Adding art:** set image URLs in `src/sprites.js` (`SPRITE_URLS`); loaded images replace the placeholders. Interior wall art goes in `#pano` and `.station` styles in `src/style.css`.
+
 ## Existing project context
 
 The original repository describes Stillblue as a local-first lore hub for an ocean exploration, monster combat, and rocket restoration game. Its initial README notes that interactive files are planned and no website deployment is configured.

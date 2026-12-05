@@ -8,15 +8,67 @@
   </head>
   <body>
     <main id="game" aria-label="Stillblue game">
-      <div id="world"></div>
+      <canvas id="world"></canvas>
+
+      <!-- Rocket interior: stations are placed around a 360° room by src/rocket.js -->
+      <section id="rocket" hidden aria-label="Rocket interior">
+        <div id="pano">
+          <div class="station" data-station="window">
+            <div class="porthole"><canvas id="window-view" aria-label="Outside view"></canvas></div>
+          </div>
+
+          <div class="station panel" data-station="dashboard" aria-label="Status dashboard">
+            <div class="gauges">
+              <div class="ring" id="dash-o2" data-tip="O₂"><b>100</b><span>O₂</span></div>
+              <div class="ring" id="dash-hp" data-tip="Health"><b>100</b><span>♥</span></div>
+            </div>
+            <div class="row" id="dash-parts" aria-label="Ship parts"></div>
+            <div class="row task" id="dash-task" aria-label="Next task"></div>
+            <button id="install" hidden aria-label="Install part" title="Install part">⤓</button>
+            <div class="row stats">
+              <span data-tip="Gems">◇ <b id="dash-gems">0</b></span>
+              <span data-tip="Creatures seen">▣ <b id="dash-seen">0</b></span>
+              <span data-tip="Blackouts">↺ <b id="dash-blackouts">0</b></span>
+            </div>
+            <button id="reset" aria-label="Erase progress" title="Erase progress">⌫</button>
+          </div>
+
+          <div class="station panel" data-station="cabinet" aria-label="Trophy cabinet">
+            <div class="shelves" id="cabinet-items"></div>
+          </div>
+
+          <div class="station panel" data-station="photos" aria-label="Creature photos">
+            <div class="photo-grid" id="photo-items"></div>
+          </div>
+
+          <div class="station" data-station="hatch">
+            <button class="hatch" id="hatch" aria-label="Leave the rocket" title="Leave the rocket">↗</button>
+          </div>
+        </div>
+        <button class="pan" id="pan-left" aria-label="Turn left">‹</button>
+        <button class="pan" id="pan-right" aria-label="Turn right">›</button>
+        <div id="refill" aria-live="polite"><div class="tank"><i></i></div><b>+0</b><span>O₂</span></div>
+      </section>
+
       <div id="hud">
-        <div id="status" aria-live="polite"></div>
-        <div id="oxygen" aria-label="Oxygen"><span></span></div>
-        <div id="parts" aria-label="Recovered parts"><span aria-hidden="true">◇</span><b id="parts-count">0/3</b></div>
-        <button id="view-toggle" aria-label="Return to Home Base" title="Return to Home Base">⌂</button>
-        <button id="interact" aria-label="Interact" title="Interact">◎</button>
+        <div id="vitals">
+          <div class="bar" id="o2" aria-label="Oxygen"><span>O₂</span><div><i></i></div></div>
+          <div class="bar" id="hp" aria-label="Health"><span>♥</span><div><i></i></div></div>
+          <div id="carry" aria-label="Carrying a part">◆</div>
+        </div>
+        <canvas id="compass" aria-label="Compass"></canvas>
+        <canvas id="minimap" aria-label="Map" title="Map (M)"></canvas>
+        <button id="view-toggle" aria-label="Enter the rocket" title="Enter the rocket">⌂</button>
+        <button id="attack" aria-label="Attack" title="Attack (Space)">✦</button>
+        <button id="interact" aria-label="Interact" title="Interact (E)">◎</button>
+        <div id="toast" aria-live="polite"></div>
       </div>
-      <div id="fade"></div>
+
+      <div id="map" aria-label="Map">
+        <div class="frame"><canvas></canvas><button id="map-close" aria-label="Close map">×</button></div>
+      </div>
+      <div id="tip" role="tooltip"></div>
+      <div id="shade"></div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
