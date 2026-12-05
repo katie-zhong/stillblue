@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071b2b" />
+    <title>Stillblue</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Stillblue game">
+      <div id="world"></div>
+      <div id="hud">
+        <div id="status" aria-live="polite"></div>
+        <div id="oxygen" aria-label="Oxygen"><span></span></div>
+        <button id="view-toggle" aria-label="Enter the ocean" title="Enter the ocean">↗</button>
+        <button id="interact" aria-label="Interact" title="Interact">◎</button>
+      </div>
+      <div id="fade"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
