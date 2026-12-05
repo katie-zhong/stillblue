@@ -1,0 +1,171 @@
+{
+  "home": {
+    "title": "Welcome aboard",
+    "category": "Start here",
+    "description": "A broken rocket. An unfamiliar ocean. Something moving underneath.",
+    "sections": [
+      {
+        "title": "The short version",
+        "text": "You crash on Pelago, an ocean planet that appears peaceful from above. Your rocket, the Little Light, is your only safe place. Leave it to explore drowned ruins, solve environmental puzzles, and fight strange creatures guarding the artifacts you need. Bring those artifacts home and figure out how they fit into the ship."
+      },
+      {
+        "title": "The loop",
+        "text": "Prepare inside the rocket → explore the ocean → survive encounters → recover an artifact → solve a repair puzzle → reach deeper water. As the ship comes back to life, you learn why the planet went quiet."
+      }
+    ]
+  },
+  "crash": {
+    "title": "The crash",
+    "category": "Story",
+    "description": "The descent was an accident. The signal might not have been.",
+    "sections": [
+      {
+        "title": "An unexpected welcome",
+        "text": "An old landing signal pulls the Little Light off course. The ship breaks through a storm and crashes into a shallow lagoon. Its hull survives, but five critical systems fail. A small maintenance drone named Pip wakes you before the cabin floods."
+      },
+      {
+        "title": "The first night",
+        "text": "You patch the airlock, restore emergency lights, and hear tapping against the hull. In the morning, something has arranged fragments of your ship in a circle outside. Pip insists the current could have done it. The fragments are on dry ground."
+      }
+    ]
+  },
+  "rocket": {
+    "title": "The Little Light",
+    "category": "Rocket",
+    "description": "Your shelter, workshop, and central puzzle. Everything comes back here.",
+    "sections": [
+      {
+        "title": "A home inside the hull",
+        "text": "The hub is contained within the rocket. Upgrade the cabin, fabrication bench, equipment racks, scanner, and engine room. There is no outside village to manage. Your limited space becomes more useful and personal with every expedition."
+      },
+      {
+        "title": "Artifacts, not spare parts",
+        "text": "The ocean’s artifacts are not designed for your ship. Rotate lenses, route power, match signals, and assemble mechanisms to make them work. Each successful repair opens another section of the rocket and another route into the ocean."
+      },
+      {
+        "title": "What repair means",
+        "text": "The goal is to make the rocket fly again. The closer you get, the more its restored receiver picks up messages from below. Some are warnings. Some sound like you."
+      }
+    ]
+  },
+  "ocean": {
+    "title": "Into the water",
+    "category": "World",
+    "description": "Cute at the shoreline. Unfamiliar in the ruins. Wrong in the deep.",
+    "sections": [
+      {
+        "title": "The Mint Shallows",
+        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact."
+      },
+      {
+        "title": "The Sunken Gardens",
+        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens."
+      },
+      {
+        "title": "The Hollow Reef",
+        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil."
+      },
+      {
+        "title": "The Blue Trench",
+        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart."
+      },
+      {
+        "title": "The Still",
+        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. Something has kept it waiting for a compatible ship."
+      }
+    ]
+  },
+  "monsters": {
+    "title": "Things in the water",
+    "category": "Creatures",
+    "description": "Strange shapes, recognizable tells, and very few comforting explanations.",
+    "sections": [
+      {
+        "title": "01 / Buttonback",
+        "text": "A round, mint-colored scavenger that snaps open into a ring of teeth when approached. Its shell closes before it lunges. Dodge the lunge, then strike the exposed underside. First encountered in the shallows."
+      },
+      {
+        "title": "02 / Glasswalker",
+        "text": "A thin creature seen most clearly in reflections. It copies your last movement with a delay. Bait it into a lit chamber, then attack while it tries to repeat a movement it cannot complete."
+      },
+      {
+        "title": "03 / Choir Eel",
+        "text": "Several bodies share one shifting voice. Their call charges nearby reef growths. Interrupt the glowing lead eel to stop the others from striking together."
+      },
+      {
+        "title": "04 / Lantern Maw",
+        "text": "A small friendly light leads through the trench. Behind it is an enormous mouth. Extinguish your lamp to break its pursuit, then use powered ruins to expose its vulnerable gills."
+      },
+      {
+        "title": "05 / The Listener",
+        "text": "It never appears on the scanner. It answers knocks against the rocket from the other side. Its nature belongs to the ending, and is deliberately undecided in this draft."
+      }
+    ]
+  },
+  "artifacts": {
+    "title": "Artifacts & supplies",
+    "category": "Inventory",
+    "description": "Carry back what you can. Be careful what you connect.",
+    "sections": [
+      {
+        "title": "The five artifacts",
+        "text": "A power seed, scanning lens, resonance coil, thermal heart, and flight key restore the rocket’s critical systems. Each comes from a major expedition and requires an assembly puzzle inside the ship."
+      },
+      {
+        "title": "Everyday supplies",
+        "text": "Salvage builds equipment and interior upgrades. Reefglass makes lenses and insulated panels. Tide crystals store energy for tools and advanced repairs. These are found while exploring; they do not replace the unique artifacts."
+      },
+      {
+        "title": "Coins and gems",
+        "text": "For this first version, the economy stays simple: gathered supplies and rare crystals. Coins can be added later if a believable trading system joins the game. There are no premium purchases in this lore draft."
+      }
+    ]
+  },
+  "repairs": {
+    "title": "Restore the rocket",
+    "category": "Progression",
+    "description": "Five expeditions. Five puzzles. A ship that slowly becomes whole.",
+    "sections": [
+      {
+        "title": "01 / Emergency power",
+        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits. Reward: fabrication bench and reliable lights."
+      },
+      {
+        "title": "02 / Sight beyond the hull",
+        "text": "Recover the scanning lens from the Sunken Gardens. Rotate its layers until the projected symbols overlap. Reward: scanner and hidden route detection."
+      },
+      {
+        "title": "03 / A voice in the static",
+        "text": "Recover the resonance coil from the Hollow Reef. Tune three channels to separate a signal from the noise. Reward: receiver and deeper navigation."
+      },
+      {
+        "title": "04 / Keep the heart alive",
+        "text": "Recover the thermal heart from the Blue Trench. Build a closed cooling path without crossing the hot circuit. Reward: pressure equipment and engine access."
+      },
+      {
+        "title": "05 / A way out",
+        "text": "Recover the flight key from the Still. Assemble the final control mechanism using patterns learned in earlier puzzles. Reward: flight, and a choice about the signal beneath you."
+      }
+    ]
+  },
+  "secrets": {
+    "title": "Below the signal",
+    "category": "Spoilers",
+    "description": "A loose mystery, left open for repeated rewrites.",
+    "spoiler": true,
+    "sections": [
+      {
+        "title": "What we think happened",
+        "text": "The ruins belonged to people who learned to use the ocean’s living energy network. They built machines that could listen through it. Eventually, something listened back."
+      },
+      {
+        "title": "Why the rocket matters",
+        "text": "The signal draws damaged ships toward the planet. The artifacts repair the Little Light because the same technology shaped them both. Whether this is a rescue attempt or an escape attempt by something below remains open."
+      },
+      {
+        "title": "The ending, for now",
+        "text": "You can launch, or interrupt the signal before leaving. Both require restoring the rocket. The exact identity of the presence, the fate of the old inhabitants, and the final cost are intentionally undecided."
+      }
+    ]
+  }
+}

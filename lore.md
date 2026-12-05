@@ -4,6 +4,10 @@
 
 Creative direction for the five-level campaign; no gameplay is implemented. See [levels.md](levels.md) for level objectives, opening pacing, rewards, and prototype boundaries. Names and the final explanation of the mystery remain provisional.
 
+## Relationship to other lore
+
+This file develops the five-level brainstorm in levels.md. The concurrent three-level build spec in AGENTS.md section 5 defines a different lore bible and reveal schedule for implementation. The local hub in index.html and lore-defaults.json is preserved separately. Duplicate-ship clues, working names, and the launch ending here must not be inserted into that build without reconciling the two directions.
+
 ## Premise
 
 A lone pilot crashes on a low island in an unnaturally still ocean. Beside the damaged rocket, an enormous silhouette passes beneath the surface. Something knocks three times beneath the hull; the radio echoes the pattern.

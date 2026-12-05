@@ -10,9 +10,13 @@ The approved five-level direction brings ocean mystery, creature encounters, and
 
 ## Status
 
-Documentation only. No game code, dependencies, or deployment exists yet. Source repository: https://github.com/aanxnd/stillblue. The new lore details are provisional.
+A self-contained local lore hub now exists in index.html; see [LOCAL-HUB.md](LOCAL-HUB.md) to open and edit it. The playable game described below is not implemented, and no game deployment has been verified. Source repository: https://github.com/aanxnd/stillblue. The new lore details are provisional.
 
-## First playable version
+## Concurrent plans
+
+The fetched build spec in [AGENTS.md](AGENTS.md) describes a three-level first-person 3D game with oxygen expeditions, radio AI, and a survivor finale. The five-level brainstorm below preserves the design approved in this conversation. Its 2D stack, scope, tools, and story are a separate proposal, not an override of that build spec. Compare the reconciliation note in [levels.md](levels.md) before implementing either direction. Existing hub files remain unchanged.
+
+## First playable version for the five-level proposal
 
 1. Start in control beside the crashed rocket as a giant shadow passes beneath the ocean.
 2. Immediately use a salvage tether to pull glowing wreckage and collect supplies.
@@ -26,7 +30,7 @@ Target the first meaningful repair, upgrade, and mystery reveal within roughly t
 
 The five levels are **Something Below**, **The Moving Reef**, **A Light That Follows**, **The Other Landing**, and **Wake or Escape**. Only the last level launches the rocket. Full details are in [levels.md](levels.md).
 
-## Planned stack
+## Original stack for the five-level proposal
 
 | Piece | Choice | Purpose |
 | --- | --- | --- |
@@ -39,7 +43,7 @@ The five levels are **Something Below**, **The Moving Reef**, **A Light That Fol
 
 No external APIs, backend, database, accounts, or paid engine are required. Saves do not sync between devices and can be lost when browser site data is cleared.
 
-## Future setup
+## Future setup for the original prototype proposal
 
 These steps describe planned work; there is no runnable application yet.
 
@@ -102,6 +106,7 @@ Out of scope: multiplayer, raids, accounts, online economy, procedural planets, 
 
 ## Documents
 
-- [AGENTS.md](AGENTS.md): coding-agent instructions.
+- [AGENTS.md](AGENTS.md): concurrent three-level build spec and coding-agent instructions.
+- [LOCAL-HUB.md](LOCAL-HUB.md): existing local lore hub instructions.
 - [lore.md](lore.md): world, campaign story, and narrative constraints.
 - [levels.md](levels.md): five levels, two-minute opening, rewards, and playtest criteria.

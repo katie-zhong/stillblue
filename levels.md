@@ -4,6 +4,12 @@
 
 Approved creative direction, not implemented gameplay. This document defines the campaign and supersedes the original three-beacon opening. Level 1 is the first playable deliverable; Levels 2–5 are expansion plans, not a promise to build the full campaign within the hackathon.
 
+## Relationship to the concurrent build spec
+
+Newer remote work added a three-level, first-person 3D build spec in [AGENTS.md](AGENTS.md), plus a local lore hub documented in [LOCAL-HUB.md](LOCAL-HUB.md). This five-level plan records the requested brainstorm; it is not a silent replacement of those concurrent implementation contracts or the hub's existing lore.
+
+The alternatives differ on level count, perspective/engine, oxygen and retry rules, opening tools, reveal timing, and the ending. In particular, the build spec withholds previous-crew information until Level 2 and ends with a survivor conversation in Level 3; this brainstorm reveals a duplicate signal early and includes a Level 5 launch. Reconcile these choices before implementation. The immediate-control, readable-objective, early-spectacle, and useful-reward principles can inform either version without revealing later lore early.
+
 ## Player promise
 
 A fun salvage tool, something enormous beneath the water, and discoveries that visibly change the world. Give players control immediately. Introduce a creature and a mystery before asking them to gather construction materials.
