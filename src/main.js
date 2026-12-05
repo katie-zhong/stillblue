@@ -79,24 +79,50 @@ const hull=sphere(rocket,1.5,mat('#d3dfd3',.35,.3),[0,0,0],20); hull.scale.set(.
 const nose=new THREE.Mesh(new THREE.ConeGeometry(.72,1.2,16),mat('#9bd5c6',.3,.25)); nose.position.y=2.55; rocket.add(nose);
 for(let i=0;i<3;i++){const fin=box(rocket,[.15,.9,.65],mat('#d07d69'),[(i-1)*.72,-.55,0]);fin.rotation.z=(i-1)*-.35;}
 const beacon=new THREE.PointLight('#70e7cf',4,15); beacon.position.set(0,2,0); rocket.add(beacon);
-// collectible power artifact
-const artifact=new THREE.Group(); ocean.add(artifact); artifact.position.set(5,1.1,-7);
-const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.7),new THREE.MeshStandardMaterial({color:'#a3ffe2',emissive:'#39d5c0',emissiveIntensity:1.4,roughness:.2})); artifact.add(crystal);
-const glow=new THREE.PointLight('#52f3d3',3,8); artifact.add(glow);
+// Three recoverable parts make the first expedition loop repeatable.
+const partPositions=[[5,1.1,-7],[-8,1.1,-16],[11,1.1,-22]];
+const partColors=['#a3ffe2','#f0d98b','#9cc8ff'];
+const artifacts=partPositions.map(([x,y,z],i)=>{
+  const group=new THREE.Group(); group.position.set(x,y,z); ocean.add(group);
+  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.7),new THREE.MeshStandardMaterial({color:partColors[i],emissive:partColors[i],emissiveIntensity:1.2,roughness:.2})); group.add(crystal);
+  group.add(new THREE.PointLight(partColors[i],3,8)); group.userData.crystal=crystal; return group;
+});
 
+const saveKey='stillblue-game-v1';
+const saved=(()=>{try{return JSON.parse(localStorage.getItem(saveKey)||'{}')}catch{return {}}})();
+const progress={partsFound:Number.isInteger(saved.partsFound)?saved.partsFound:0,repaired:Number.isInteger(saved.repaired)?saved.repaired:0};
 const player={x:0,z:2,yaw:0,oxygen:100,carried:false,view:'home'};
 const keys=new Set(); let mouseDown=false,lastX=0,lastY=0,interactHint=false;
+const homeDistance=()=>Math.hypot(player.x,player.z+13);
+const currentPart=()=>artifacts[progress.repaired];
+const persist=()=>{try{localStorage.setItem(saveKey,JSON.stringify(progress))}catch{}};
+const updateHud=()=>{
+  document.querySelector('#parts-count').textContent=`${progress.repaired}/3`;
+  oxygenBar.style.transform=`scaleX(${player.oxygen/100})`;
+  document.querySelector('#oxygen').style.opacity=player.view==='ocean'?'1':'0';
+};
+const syncArtifacts=()=>artifacts.forEach((artifact,i)=>{artifact.visible=i===progress.repaired&&progress.partsFound===progress.repaired&&!player.carried});
 const changeView = view => {
  if(view===player.view)return; player.view=view; const inOcean=view==='ocean'; cabin.visible=!inOcean; ocean.visible=inOcean;
  toggle.setAttribute('aria-label',inOcean?'Return to Home Base':'Enter the ocean'); toggle.title=inOcean?'Return to Home Base':'Enter the ocean'; toggle.textContent=inOcean?'⌂':'↗';
- interactButton.style.display=inOcean?'grid':'none';
+ interactButton.style.display='grid';
  camera.position.set(inOcean?player.x:0,inOcean?2.4:2.2,inOcean?player.z:7);
  scene.background.set(inOcean?'#0b3a53':'#102f42'); scene.fog.color.set(inOcean?'#0b3a53':'#102f42');
- statusEl.textContent='';
+ statusEl.textContent=''; updateHud(); syncArtifacts();
 };
-toggle.addEventListener('click',()=>changeView(player.view==='home'?'ocean':'home'));
+toggle.addEventListener('click',()=>{
+  if(player.view==='home'){changeView('ocean');return;}
+  if(homeDistance()<3){if(player.carried){progress.partsFound+=1;player.carried=false;persist();syncArtifacts();}changeView('home');}
+});
 interactButton.addEventListener('click',interact);
-function interact(){if(player.view!=='ocean')return;const d=Math.hypot(player.x-artifact.position.x,player.z-artifact.position.z);if(!player.carried&&artifact.visible&&d<2.1){player.carried=true;artifact.visible=false;statusEl.textContent='✦';return;}const home=Math.hypot(player.x,player.z+13);if(player.carried&&home<3){player.carried=false;statusEl.textContent='✓';setTimeout(()=>statusEl.textContent='',1800);}}
+function interact(){
+  if(player.view==='home'){
+    if(progress.partsFound>progress.repaired){progress.repaired+=1;persist();statusEl.textContent='✦';syncArtifacts();updateHud();setTimeout(()=>statusEl.textContent='',1000);}return;
+  }
+  const artifact=currentPart();
+  if(!player.carried&&artifact?.visible&&Math.hypot(player.x-artifact.position.x,player.z-artifact.position.z)<2.1){player.carried=true;artifact.visible=false;statusEl.textContent='✦';return;}
+  if(player.carried&&homeDistance()<3){progress.partsFound+=1;player.carried=false;persist();changeView('home');statusEl.textContent='✓';}
+}
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='e'||e.key===' ')interact();});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 renderer.domElement.addEventListener('pointerdown',e=>{mouseDown=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
@@ -107,14 +133,15 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
    let f=0,s=0;if(keys.has('w')||keys.has('arrowup'))f=1;if(keys.has('s')||keys.has('arrowdown'))f=-1;if(keys.has('a')||keys.has('arrowleft'))s=-1;if(keys.has('d')||keys.has('arrowright'))s=1;
    const speed=5*dt,dx=Math.sin(player.yaw)*f+Math.cos(player.yaw)*s,dz=-Math.cos(player.yaw)*f+Math.sin(player.yaw)*s;
    player.x=THREE.MathUtils.clamp(player.x+dx*speed,-24,24);player.z=THREE.MathUtils.clamp(player.z+dz*speed,-27,24);
-   player.oxygen=Math.max(0,player.oxygen-dt*.65); if(player.oxygen===0){player.x=0;player.z=2;player.oxygen=100;statusEl.textContent='↺';setTimeout(()=>statusEl.textContent='',1200);}
+   player.oxygen=Math.max(0,player.oxygen-dt*.65); if(player.oxygen===0){player.x=0;player.z=2;player.oxygen=100;player.carried=false;syncArtifacts();statusEl.textContent='↺';setTimeout(()=>statusEl.textContent='',1200);}
    camera.position.set(player.x,2.4,player.z);camera.rotation.set(0,player.yaw,0);
-   oxygenBar.style.transform=`scaleX(${player.oxygen/100})`; oxygenBar.style.background=player.oxygen<25?'#fa957c':'#7df2d1';
-   crystal.rotation.y+=dt*.8;crystal.rotation.x+=dt*.35; artifact.position.y=1.1+Math.sin(clock.elapsedTime*1.8)*.14;
+   oxygenBar.style.background=player.oxygen<25?'#fa957c':'#7df2d1'; updateHud();
+   artifacts.forEach(artifact=>{artifact.userData.crystal.rotation.y+=dt*.8;artifact.userData.crystal.rotation.x+=dt*.35;artifact.position.y=artifact.userData.baseY??(artifact.userData.baseY=artifact.position.y);artifact.position.y=artifact.userData.baseY+Math.sin(clock.elapsedTime*1.8+artifact.position.x)*.14;});
  }
  renderer.render(scene,camera);
 }
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 addEventListener('resize',resize);
-function contextHint(){if(player.view==='ocean'){const nearArtifact=!player.carried&&Math.hypot(player.x-artifact.position.x,player.z-artifact.position.z)<2.2;const nearHome=player.carried&&Math.hypot(player.x,player.z+13)<3;interactHint=nearArtifact||nearHome;interactButton.classList.toggle('ready',interactHint)}requestAnimationFrame(contextHint)}contextHint();
+function contextHint(){const artifact=currentPart();const nearArtifact=player.view==='ocean'&&!player.carried&&artifact?.visible&&Math.hypot(player.x-artifact.position.x,player.z-artifact.position.z)<2.2;const nearHome=player.view==='ocean'&&homeDistance()<3&&(player.carried||progress.partsFound>progress.repaired);const canRepair=player.view==='home'&&progress.partsFound>progress.repaired;interactHint=nearArtifact||nearHome||canRepair;interactButton.classList.toggle('ready',interactHint);toggle.classList.toggle('ready',player.view==='home'||homeDistance()<3);requestAnimationFrame(contextHint)}contextHint();
+updateHud(); syncArtifacts();
 frame();
