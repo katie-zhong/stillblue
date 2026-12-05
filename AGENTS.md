@@ -2,13 +2,13 @@
 
 ## Scope and context
 
-These instructions apply to this directory and its descendants. Read README.md and lore.md before making changes. The project starts as documentation only: do not assume application files, dependencies, Git remotes, or hosting already exist.
+These instructions apply to this directory and its descendants. Read README.md, lore.md, and levels.md before making changes. The project starts as documentation only: do not assume application files, dependencies, Git remotes, or hosting already exist.
 
 Implement the work requested by the user. Creating documentation alone does not request game implementation or publication. Preserve user work and inspect existing files before editing.
 
 ## Product goal
 
-Deliver one complete loop: explore, gather, build, recover the navigation core, repair navigation, and unlock engine restoration. Keep the first playable version small. The rocket does not launch during this prototype.
+Deliver Level 1 from levels.md: immediate tether use, a readable creature encounter, core recovery, relay placement, navigation repair, a stronger tether, and the duplicate ship reveal. Target the first payoff within roughly two minutes and validate the timing through playtests. Keep one objective visible and retries short. Levels 2–5 are documented campaign direction, not part of the initial implementation. The rocket does not launch during this prototype.
 
 ## Technical direction
 
@@ -28,7 +28,7 @@ Deliver one complete loop: explore, gather, build, recover the navigation core, 
 - Provide renewable resources or recovery mechanics so optional spending cannot soft-lock progression.
 - Grant mission components and completion rewards once, including after reloads.
 - Model mission stages explicitly rather than inferring them from visible objects.
-- Navigation repair requires the core, workshop, power relay, and displayed materials. Consume the core and materials once.
+- Navigation repair requires the core, power relay, and displayed materials. Starter salvage must cover the required opening costs. The workshop unlocks after this repair and cannot gate it. Consume the core and materials once.
 
 ## Saving
 
@@ -45,7 +45,7 @@ Deliver one complete loop: explore, gather, build, recover the navigation core, 
 - Show objectives, resource costs, controls, and reasons an action is unavailable.
 - Pair color cues with text or shapes; keep HUD text legible.
 - Escape cancels placement. Interface clicks must not also trigger world actions.
-- Treat lore.md as provisional creative direction and label new proposals.
+- Follow the approved level progression in levels.md and the aligned lore.md. Label new proposals and keep unresolved mystery explanations provisional. Do not reintroduce the superseded three-beacon opening.
 - General grid-based construction is inspiration; do not copy Clash of Clans artwork, characters, names, or interface assets.
 
 ## Validation
@@ -56,7 +56,7 @@ After implementation:
 
 1. Run the repository's actual type check and production build.
 2. Add focused tests for meaningful state rules such as placement costs, single-grant rewards, and save validation. Avoid tests that merely mirror implementation.
-3. Play through a fresh start, resource gathering, both buildings, the challenge, repair, and reload.
+3. Play through a fresh start, tether gathering, creature encounter, relay placement, repair, stronger tether unlock, signal reveal, optional workshop placement, and reload.
 4. Check insufficient resources, invalid placement, repeated input, restored progression, and unavailable storage.
 5. Verify assets and the complete mission in the production preview.
 

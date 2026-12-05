@@ -1,85 +1,82 @@
-﻿# Lore: Rocket Game
+﻿# Stillblue lore
 
 ## Status
 
-Original, provisional starting draft. No prior lore research was supplied. The existing repository identifies the project as Stillblue, with ocean exploration, monster combat, and rocket restoration as its broader direction. The planet, names, and story details below are proposals for the smaller prototype and still need reconciliation with that direction.
-
-The established concept is a crash-landed rocket, exploration, resource collection, base construction, a component-recovery challenge, and staged repairs. The remaining details support that first playable loop.
+Creative direction for the five-level campaign; no gameplay is implemented. See [levels.md](levels.md) for level objectives, opening pacing, rewards, and prototype boundaries. Names and the final explanation of the mystery remain provisional.
 
 ## Premise
 
-A lone pilot makes an emergency landing on a quiet frontier planet. The rocket survives, but its navigation core is thrown clear during the crash and its engine remains offline. The pilot must build a repair base from scattered wreckage, recover the core, and begin restoring the ship.
+A lone pilot crashes on a low island in an unnaturally still ocean. Beside the damaged rocket, an enormous silhouette passes beneath the surface. Something knocks three times beneath the hull; the radio echoes the pattern.
 
-The rocket is home, a landmark, and the center of the base. Every trip away should bring back something that makes another repair possible.
+A small local creature steals the navigation core from nearby wreckage. Recovering it and powering the ship reveals a second vessel broadcasting the same identification directly beneath the island.
 
-## Tone
+The rocket is home and the center of a growing base. Expeditions across the reef and into deeper water recover the systems needed to leave, while revealing why this landing seems to have happened before.
 
-Resourceful, curious, and hopeful. The planet is unfamiliar without being relentlessly hostile. Use the damaged ship, scattered cargo, and short objective prompts to tell the story. Keep exposition brief.
+## Tone and delivery
 
-## Working names
+Curious, strange, resourceful, and hopeful. Show something surprising early, give players a useful tool immediately, and tell the story through action and the environment. Short objective prompts guide play; logs and deeper lore are optional. Avoid lengthy exposition before the first reward.
 
-| Element | Proposed name | Role |
+## Working names and places
+
+| Element | Name or description | Role |
 | --- | --- | --- |
-| Planet | Emberfall | Frontier world with stone ridges and crystal deposits |
-| Rocket | Wayfarer | Home base and repair objective |
-| Character | The Pilot | Player; name and background remain open |
-| Landing site | The Clearing | Safe build area around the rocket |
-| Challenge area | Shatter Ridge | Nearby debris field containing the missing core |
+| Game | Stillblue | Ocean exploration, creature encounters, base construction, and rocket restoration |
+| Rocket | Wayfarer (working name) | Persistent home base until the finale |
+| Character | The Pilot | Player; background remains open |
+| Landing site | The Clearing | Low island with safe building tiles and nearby wreckage |
+| Reef | The Moving Reef | Coral growing on an enormous living creature |
+| Kelp forest | A Light That Follows | Habitat of the luminous companion and hidden chamber |
+| Submerged site | The Other Landing | Ruined counterpart of the player's crash site |
 
-## First map
+The earlier Emberfall planet name and three-beacon Shatter Ridge mission are superseded by this ocean-focused direction. A planet name is not needed for the prototype.
 
-The Clearing contains the rocket, nearby starter resources, and open build tiles. A short path through stone outcrops leads to Shatter Ridge. Crystal deposits provide visual landmarks. Ship debris along the route explains where the core landed.
+## Resources and construction
 
-Use one small continuous map. Buildings must preserve access to critical locations. The prototype needs no additional planets, settlements, factions, or enemies.
-
-## Resources and buildings
-
-| Resource | World explanation | Gameplay purpose |
+| Resource | Explanation | Use |
 | --- | --- | --- |
-| Scrap | Hull fragments and cargo fittings | Workshop construction and repairs |
-| Stone | Loose surface rock | Building foundations |
-| Energy crystals | Naturally charged minerals | Power relay and navigation repair |
+| Scrap | Hull fragments and cargo fittings | Construction and repairs |
+| Stone | Loose island rock | Foundations and optional expansion |
+| Energy crystals | Charged minerals in debris and deposits | Power and ship systems |
 
-| Building | World explanation | Prototype purpose |
-| --- | --- | --- |
-| Workshop | Field bench assembled from salvaged cargo | Enables preparation of the recovered core |
-| Power relay | Small crystal-powered supply unit | Powers the navigation restart |
+| Structure | Role and timing |
+| --- | --- |
+| Power relay | First placement; powers the navigation repair |
+| Workshop | Opens after the first repair; supports later upgrades and base expansion |
+| Salvage station | Processes wreckage for engine restoration in Level 2 |
+| Bio-refinery | Produces fuel after Level 3 |
+| Cooling unit | Enables launch readiness after Level 4 |
 
-Keep costs and quantities in game data so they can be balanced independently of the story. Required resources must remain obtainable. A workshop upgrade is optional after the main loop works and must not gate the first mission.
+Starter wreckage provides the first relay's required supplies. The workshop is not a prerequisite for the first navigation repair. Keep costs in game data and required resources obtainable; optional spending must not trap the player.
 
-## Mission 01: A Way Forward
+## Story progression
 
-1. **Inspect the rocket.** Diagnostics identify a missing navigation core and offline engine. The first objective is to establish a repair base.
-2. **Gather supplies.** Collect scrap, stone, and crystals. Display requirements for both buildings.
-3. **Build the base.** Place the workshop and power relay. The rocket detects the core's emergency signal near Shatter Ridge.
-4. **Follow the signal.** Find and activate three marked emergency beacons among the wreckage. Each stays active once found. Activating all three reveals the core and enables collection.
-5. **Recover the core.** Collect the unique component. The challenge is exploration, without combat or a timer.
-6. **Return and repair.** Interact with the rocket while carrying the core, with both buildings present and sufficient displayed materials. Consume the core and repair materials once; mark navigation restored.
-7. **Unlock the next objective.** Show a possible route home, then reveal that the engine still needs repair. Display the next objective and a clear prototype-complete message. Allow continued exploration and construction.
+1. **Something Below:** recover the core with the salvage tether, place a relay, and restore navigation. Discover the duplicate ship signal and unlock a stronger tether.
+2. **The Moving Reef:** retrieve an engine assembly from a living reef. Helping it or taking a riskier path reveals a landing platform matching the rocket.
+3. **A Light That Follows:** work with a luminous companion to obtain fuel organisms. Discover a recording of the crash dated before arrival.
+4. **The Other Landing:** explore a familiar submerged base and recover thermal regulation equipment. Discover an automated warning about an earlier launch and identify the source of the duplicate signal.
+5. **Wake or Escape:** engine startup disturbs the ocean. Choose an immediate dangerous departure or an additional shutdown objective before launch; resolve the mystery and show the consequences.
 
-The beacons are crash equipment. They do not imply an ancient civilization or require additional lore.
+The physical source of the signal, impossible timestamp, and matching site need a coherent shared explanation during later writing. Do not silently treat time travel, cloning, or an ancient civilization as established canon.
 
-## Suggested objective text
+## Short objective text
 
-> Emergency landing complete. Navigation core missing. Engine offline.
+> Pull the glowing wreckage.
 
-> Build a workshop and power relay to begin repairs.
+> Catch the creature. Recover the core.
 
-> Core signal detected near Shatter Ridge. Activate the three emergency beacons.
+> Place the power relay.
 
-> Navigation restored. A route home is possible.
+> Navigation restored. Tether upgraded.
 
-> Next objective: restore the engine. First mission complete!
+> Second vessel detected. Identification matches. Location: beneath you.
 
-## Narrative constraints
+## Narrative and scope rules
 
-- Begin beside the rocket after the crash.
-- The rocket stays in place throughout the prototype.
-- Navigation restoration is a partial success, not full recovery or launch.
-- Progress persists across reloads; the core and its reward cannot reappear after use.
-- Buildings support repairs without settlers, armies, or an online economy.
-- Leave the pilot's origin and the deeper cause of the crash open.
-
-## Later possibilities
-
-Engine restoration, fuel production, new regions, and ship logs could extend the game. These are ideas only and are outside the first playable version.
+- Begin in control beside the already-crashed rocket, with no mandatory opening cutscene.
+- Include a creature encounter and giant silhouette in Level 1; a full combat system is not required.
+- Keep the rocket in place until the campaign finale.
+- The first repair restores navigation only. Level 1 ends with engine recovery as the next objective.
+- The prototype ends after Level 1 and clearly labels later content as forthcoming.
+- Save recovered items, discoveries, and repairs. Unique rewards cannot be granted twice.
+- Creatures have readable ecological behaviors; encounters need not always end in killing.
+- Resolve the central mystery by the campaign ending. Leave the pilot's personal background open unless needed.

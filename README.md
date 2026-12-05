@@ -6,23 +6,25 @@ A small single-player 2D browser game about crash-landing, exploring a planet, b
 
 The original repository describes Stillblue as a local-first lore hub for an ocean exploration, monster combat, and rocket restoration game. Its initial README notes that interactive files are planned and no website deployment is configured.
 
-The plan below scopes the first playable prototype to exploration, base construction, and rocket repair. Ocean exploration and monster combat remain broader project direction; the provisional lore is a proposal to reconcile with that direction, not established canon.
+The approved five-level direction brings ocean mystery, creature encounters, and a versatile salvage tether into the opening. Level 1 is the first playable deliverable; Levels 2–5 are campaign expansion plans. See [levels.md](levels.md) for the complete progression.
 
 ## Status
 
-Documentation only. No game code, dependencies, or deployment exists yet. Source repository: https://github.com/aanxnd/videogame. The new lore details are provisional.
+Documentation only. No game code, dependencies, or deployment exists yet. Source repository: https://github.com/aanxnd/stillblue. The new lore details are provisional.
 
 ## First playable version
 
-1. Spawn beside the damaged rocket and inspect it.
-2. Explore a small map and collect scrap, stone, and energy crystals.
-3. Spend resources to place a workshop and power relay around the rocket.
-4. Complete a short exploration challenge to recover the navigation core.
-5. Return and repair the rocket's navigation system.
-6. Unlock the next objective: restore the engine. This is the prototype endpoint, not a rocket launch.
-7. Save resources, buildings, depleted deposits, and mission progress automatically.
+1. Start in control beside the crashed rocket as a giant shadow passes beneath the ocean.
+2. Immediately use a salvage tether to pull glowing wreckage and collect supplies.
+3. Recover the navigation core from a small creature by moving obstacles into its path.
+4. Place a power relay with the recovered supplies; restore navigation without a workshop prerequisite.
+5. Unlock a stronger tether, reveal a second ship broadcasting your identification beneath the island, and open a short teaser passage.
+6. Clearly mark the first mission complete and engine recovery as the next objective. Allow optional workshop construction and base expansion afterward.
+7. Save resources, buildings, encounter progress, unique rewards, and discoveries automatically.
 
-Target a 10–15 minute first session. Capture the base-building feel through a placement grid, visible costs, and an optional workshop upgrade after the core loop works.
+Target the first meaningful repair, upgrade, and mystery reveal within roughly two minutes. This is a playtest target, not a forced timer. Optional exploration can extend the session. Show one objective at a time and prioritize active gathering, visible rewards, short return routes, and quick retries.
+
+The five levels are **Something Below**, **The Moving Reef**, **A Light That Follows**, **The Other Landing**, and **Wake or Escape**. Only the last level launches the rocket. Full details are in [levels.md](levels.md).
 
 ## Planned stack
 
@@ -46,7 +48,7 @@ These steps describe planned work; there is no runnable application yet.
 3. Add npm scripts named `dev`, `typecheck`, `build`, and `preview`. Commit the package lockfile.
 4. After scaffolding, install dependencies with `npm install` and start development with `npm run dev`.
 5. Run `npm run typecheck`, `npm run build`, and `npm run preview`, then play through the full mission.
-6. Create and push a GitHub repository when requested.
+6. Use the existing GitHub repository for authorized commits and pushes.
 7. When publishing is requested, connect that repository to Vercel and configure the project root, build command, and output directory to match the scaffold.
 
 Update this section with verified commands, prerequisites, and the playable URL after implementation.
@@ -65,7 +67,7 @@ public/
   assets/       # Art and audio with documented provenance
 ```
 
-Start with original geometric placeholder art in a readable top-down view. Use a fixed map and desktop keyboard/mouse controls first. Proposed controls: WASD or arrows to move, E to interact, B to open building options, click to place, and Escape to cancel. Display controls in the game.
+Start with original geometric placeholder art in a readable top-down view. Use a fixed map and desktop keyboard/mouse controls first. Proposed controls: WASD or arrows to move, E to interact, B to open building options, click to aim/fire the tether during exploration or place during build mode, and Escape to cancel. Display controls in the game.
 
 ## Milestones
 
@@ -73,7 +75,7 @@ Start with original geometric placeholder art in a readable top-down view. Use a
 | --- | --- |
 | Scaffold | Runs locally and produces a production build |
 | Explore | Movement, collisions, gathering, and inventory work |
-| Build | Both buildings have costs and validated grid footprints |
+| Build | The opening relay and later workshop have costs and validated grid footprints |
 | Mission | Challenge, core recovery, repair, and next objective work |
 | Save | Reload restores the world without duplicate items or rewards |
 | Polish | Clear instructions, action feedback, and full playthrough |
@@ -81,11 +83,14 @@ Start with original geometric placeholder art in a readable top-down view. Use a
 
 A few hours is a prototype target, not a guarantee. Prioritize the complete loop over extra art, buildings, or effects.
 
-Out of scope: multiplayer, raids, accounts, online economy, procedural planets, combat systems, cross-device saves, and full mobile controls.
+Out of scope: multiplayer, raids, accounts, online economy, procedural planets, full combat systems, Levels 2–5 implementation, cross-device saves, and full mobile controls.
 
 ## Acceptance checklist
 
-- A new player can finish the mission using in-game instructions.
+- A new player can finish the mission using in-game instructions, with one clear objective at a time.
+- The opening includes immediate tether use, a readable creature encounter, a visible repair, a useful upgrade, and the duplicate ship reveal.
+- The first repair requires the core and relay; the workshop unlocks afterward.
+- Retry preserves permanent progress, and the prototype clearly distinguishes its teaser from playable later levels.
 - Resource counts never go negative; failed actions explain why.
 - Buildings cannot overlap terrain, the rocket, other buildings, or essential access routes.
 - Repeated input or reloads cannot duplicate resources, components, or rewards.
@@ -98,4 +103,5 @@ Out of scope: multiplayer, raids, accounts, online economy, procedural planets, 
 ## Documents
 
 - [AGENTS.md](AGENTS.md): coding-agent instructions.
-- [lore.md](lore.md): provisional world and first mission.
+- [lore.md](lore.md): world, campaign story, and narrative constraints.
+- [levels.md](levels.md): five levels, two-minute opening, rewards, and playtest criteria.
