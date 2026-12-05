@@ -2,7 +2,7 @@
 
 ## Status
 
-Original, provisional starting draft. No prior lore research was supplied. Names and story details below are proposals.
+Original, provisional starting draft. No prior lore research was supplied. The existing repository identifies the project as Stillblue, with ocean exploration, monster combat, and rocket restoration as its broader direction. The planet, names, and story details below are proposals for the smaller prototype and still need reconciliation with that direction.
 
 The established concept is a crash-landed rocket, exploration, resource collection, base construction, a component-recovery challenge, and staged repairs. The remaining details support that first playable loop.
 

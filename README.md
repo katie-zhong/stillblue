@@ -1,10 +1,16 @@
-﻿# Rocket Game
+﻿# Stillblue
 
 A small single-player 2D browser game about crash-landing, exploring a planet, building a base, and repairing a rocket.
 
+## Existing project context
+
+The original repository describes Stillblue as a local-first lore hub for an ocean exploration, monster combat, and rocket restoration game. Its initial README notes that interactive files are planned and no website deployment is configured.
+
+The plan below scopes the first playable prototype to exploration, base construction, and rocket repair. Ocean exploration and monster combat remain broader project direction; the provisional lore is a proposal to reconcile with that direction, not established canon.
+
 ## Status
 
-Documentation only. No game code, dependencies, GitHub repository, or deployment exists yet. The title and lore are provisional.
+Documentation only. No game code, dependencies, or deployment exists yet. Source repository: https://github.com/aanxnd/videogame. The new lore details are provisional.
 
 ## First playable version
 
