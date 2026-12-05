@@ -20,10 +20,12 @@ const SOUNDS = {
   growl:    new URL('../audio-review/creatures/creature_wreckage_growl.wav', import.meta.url).href,
   close:    new URL('../audio-review/creatures/creature_close_growl.wav', import.meta.url).href,
   wounded:  new URL('../audio-review/creatures/creature_wounded_cry.wav', import.meta.url).href,
+  hullKnocks: '/audio/hull-knocks.wav',
 };
 const LOOPS = {
   ocean:  new URL('../audio-review/ambience/amb_shallows.wav', import.meta.url).href,
   rocket: new URL('../audio-review/ambience/amb_rocket_interior.wav', import.meta.url).href,
+  story: '/audio/ocean-bed.wav',
 };
 
 let unlocked = false, ctx = null, loop = null, loopKey = null;

@@ -2,6 +2,7 @@
 import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, zoneAt, rng, pointInZone } from './data.js';
 import { state, save, markExplored, nextPart } from './state.js';
 import { drawImage } from './sprites.js';
+import { drawArtwork } from './artwork.js';
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -40,6 +41,7 @@ export function createOcean(emit) {
 
   const floaters = [];      // damage numbers and pickups
   const addFloater = (x, y, text, color, big = false) => floaters.push({ x, y, text, color, t: 0, big });
+  let rocketThreat = false, savedRocketHealth = state.progress.rocketHealth;
 
   const player = () => state.player;
   const inOcean = () => state.view === 'ocean';
@@ -146,6 +148,7 @@ export function createOcean(emit) {
 
   function updateMonsters(dt) {
     const p = player(), targetable = inOcean() && p.hp > 0;
+    rocketThreat = false;
     for (const m of monsters) {
       const def = m.def;
       m.flash = Math.max(0, m.flash - dt);
@@ -155,6 +158,7 @@ export function createOcean(emit) {
         continue;
       }
       const dx = p.x - m.x, dy = p.y - m.y, dist = Math.hypot(dx, dy);
+      const rocketDist = Math.hypot(ROCKET.x - m.x, ROCKET.y - m.y);
       const close = targetable && dist < SEE_RANGE;
       if (close && !state.progress.seen[m.type]) {
         state.progress.seen[m.type] = { first: Date.now(), defeated: 0 };
@@ -171,11 +175,12 @@ export function createOcean(emit) {
           if (Math.hypot(m.tx - m.x, m.ty - m.y) < 12) {
             // While the player shelters inside, nearby creatures drift over to the rocket.
             const curious = !inOcean() && Math.hypot(m.homeX - ROCKET.x, m.homeY - ROCKET.y) < 1000 && Math.random() < 0.5;
-            const cx = curious ? ROCKET.x : m.homeX, cy = curious ? ROCKET.y : m.homeY, spread = curious ? 260 : 240;
-            const a = Math.random() * TAU, d = curious ? rand(140, spread) : rand(0, spread);
+            const cx = curious ? ROCKET.x : m.homeX, cy = curious ? ROCKET.y : m.homeY, spread = curious ? 190 : 240;
+            const a = Math.random() * TAU, d = curious ? rand(50, spread) : rand(0, spread);
             m.tx = cx + Math.cos(a) * d; m.ty = cy + Math.sin(a) * d;
           }
           if (targetable && dist < def.aggro && !leash) m.mode = 'chase';
+          else if (!inOcean() && rocketDist < ROCKET.r + def.size + 55) { m.mode = 'attackRocket'; m.t = 0; }
           break;
         case 'chase':
           speed = def.speed; gx = p.x; gy = p.y;
@@ -197,6 +202,15 @@ export function createOcean(emit) {
           m.t -= dt; speed = def.speed * 0.25; gx = p.x; gy = p.y;
           if (m.t <= 0) m.mode = targetable ? 'chase' : 'wander';
           break;
+        case 'attackRocket':
+          if (inOcean() || rocketDist > ROCKET.r + def.size + 70) {
+            m.mode = 'wander'; m.tx = m.homeX; m.ty = m.homeY;
+          } else if (rocketDist > ROCKET.r + def.size + 12) {
+            speed = def.speed * 0.45; gx = ROCKET.x; gy = ROCKET.y;
+          } else {
+            rocketThreat = true;
+          }
+          break;
       }
       if (speed) {
         const vx = gx - m.x, vy = gy - m.y, d = Math.hypot(vx, vy);
@@ -206,6 +220,15 @@ export function createOcean(emit) {
           m.facing = angleTo(vx, vy);
         }
         collide(m, def.size * 0.8);
+      }
+    }
+    // One point every 12.5 seconds while a creature is at the hull: much slower
+    // than oxygen loss or monster hits to player health. Persist in whole points.
+    if (rocketThreat && state.progress.rocketHealth > 0) {
+      state.progress.rocketHealth = Math.max(0, state.progress.rocketHealth - dt * 0.08);
+      if (savedRocketHealth - state.progress.rocketHealth >= 1 || state.progress.rocketHealth === 0) {
+        savedRocketHealth = state.progress.rocketHealth;
+        save();
       }
     }
   }
@@ -244,11 +267,12 @@ export function createOcean(emit) {
     const visible = (x, y, pad) => Math.abs(x - cam.x) * scale < w / 2 + pad * scale && Math.abs(y - cam.y) * scale < h / 2 + pad * scale;
     const t = state.time;
 
-    // Depth bands
-    ctx.fillStyle = '#081d2e'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#0a2539'; ctx.fillRect(sx(0), sy(0), WORLD.w * scale, WORLD.h * scale);
+    // The authored scene changes with the same depth zones as the game world.
+    drawArtwork(ctx, zoneAt(cam.x, cam.y).id, w, h, t);
+    ctx.fillStyle = '#081d2e'; ctx.globalAlpha = .12; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#0a2539'; ctx.globalAlpha = .16; ctx.fillRect(sx(0), sy(0), WORLD.w * scale, WORLD.h * scale); ctx.globalAlpha = 1;
     for (const [rad, color] of [[1600, '#15485e'], [900, '#1d6b74']]) {
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sx(ROCKET.x), sy(ROCKET.y), rad * scale, 0, TAU); ctx.fill();
+      ctx.fillStyle = color; ctx.globalAlpha = .12; ctx.beginPath(); ctx.arc(sx(ROCKET.x), sy(ROCKET.y), rad * scale, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
     }
 
     // Drifting particles give a sense of motion.

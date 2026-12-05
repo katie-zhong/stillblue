@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1280" height="720" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Abyss-water">
+<path id="Vector" d="M0 0H1280V720H0V0Z" fill="url(#paint0_radial_0_882)"/>
+<path id="Vector_2" d="M389.848 0H487.31L753.706 498.293L633.503 514.756L389.848 0Z" fill="url(#paint1_linear_0_882)"/>
+<path id="Vector_3" d="M662.741 0H795.939L968.122 457.683L857.665 487.317L662.741 0Z" fill="url(#paint2_linear_0_882)"/>
+<path id="Vector_4" d="M951.878 0H1007.11L1120.81 334.756L1062.33 380.854L951.878 0Z" fill="url(#paint3_linear_0_882)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_882" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(678.4 259.2) scale(870.4 489.6)">
+<stop stop-color="#04628E"/>
+<stop offset="0.43" stop-color="#073760"/>
+<stop offset="1" stop-color="#030E2B"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_882" x1="389.848" y1="0" x2="591.633" y2="475.443" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4ABFEE" stop-opacity="0.19"/>
+<stop offset="1" stop-color="#4ABFEE" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_882" x1="662.741" y1="0" x2="869.618" y2="432.137" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4ABFEE" stop-opacity="0.19"/>
+<stop offset="1" stop-color="#4ABFEE" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_882" x1="951.878" y1="0" x2="1144.52" y2="284.837" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4ABFEE" stop-opacity="0.19"/>
+<stop offset="1" stop-color="#4ABFEE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

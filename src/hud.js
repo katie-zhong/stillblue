@@ -7,7 +7,7 @@ const TAU = Math.PI * 2;
 const bearing = (dx, dy) => (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
 
 export function createHud({ onMapToggle }) {
-  const o2Bar = $('#o2 i'), hpBar = $('#hp i'), o2El = $('#o2'), hpEl = $('#hp');
+  const o2Bar = $('#o2 i'), hpBar = $('#hp i'), rocketBar = $('#rocket-hp i'), o2El = $('#o2'), hpEl = $('#hp'), rocketEl = $('#rocket-hp');
   const carry = $('#carry');
   const compass = $('#compass'), cctx = compass.getContext('2d');
   const mini = $('#minimap'), mctx = mini.getContext('2d');
@@ -87,8 +87,10 @@ export function createHud({ onMapToggle }) {
     const p = state.player;
     o2Bar.style.transform = `scaleX(${p.o2 / PLAYER.maxO2})`;
     hpBar.style.transform = `scaleX(${p.hp / PLAYER.maxHp})`;
+    rocketBar.style.transform = `scaleX(${state.progress.rocketHealth / ROCKET.maxIntegrity})`;
     o2El.classList.toggle('low', p.o2 < 25);
     hpEl.classList.toggle('low', p.hp < 30);
+    rocketEl.classList.toggle('low', state.progress.rocketHealth < ROCKET.maxIntegrity * 0.25);
     const part = PARTS.find(x => x.id === p.carrying);
     carry.style.display = part ? 'block' : 'none';
     if (part) carry.style.color = part.color;

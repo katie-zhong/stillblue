@@ -9,6 +9,46 @@ import * as audio from './audio.js';
 const $ = s => document.querySelector(s);
 const canvas = $('#world'), ctx = canvas.getContext('2d');
 const toggle = $('#view-toggle'), interactBtn = $('#interact'), attackBtn = $('#attack');
+const story = $('#story'), storyTitle = $('#story-title'), storyCopy = $('#story-copy');
+const storyContinue = $('#story-continue'), storySkip = $('#story-skip');
+const storyBeats = [
+  ['The water is listening.', 'An old signal pulled your ship off course. The ocean took the rest.'],
+  ['Home is holding.', 'Your rocket is shelter, workshop, and the only way back into the sky. Something tapped against its hull in the dark.'],
+  ['Bring the pieces home.', 'Luminous fragments lie scattered across the reef. Recover them, return to the beacon, and wake the ship systems one by one.'],
+  ['Then came the reply.', 'The receiver caught a second signal. It carries your ship’s own identification—from somewhere below.']
+];
+let storyIndex = 0;
+const showStoryBeat = index => {
+  storyIndex = index;
+  storyTitle.textContent = storyBeats[index][0];
+  storyCopy.textContent = storyBeats[index][1];
+  story.classList.toggle('story--last', index === storyBeats.length - 1);
+  story.querySelectorAll('.story__progress i').forEach((dot, i) => dot.classList.toggle('active', i === index));
+  story.classList.remove('story--changing');
+  void story.offsetWidth;
+  story.classList.add('story--changing');
+  if (index === 1) audio.play('hullKnocks', { volume: .75 });
+};
+const closeStory = () => {
+  audio.setLoop('ocean');
+  story.classList.add('story--leaving');
+  try { sessionStorage.setItem('stillblue-intro-seen', '1'); } catch {}
+  setTimeout(() => { story.hidden = true; }, 850);
+};
+const advanceStory = () => {
+  audio.unlock();
+  audio.setLoop('story');
+  if (storyIndex < storyBeats.length - 1) showStoryBeat(storyIndex + 1);
+  else closeStory();
+};
+storyContinue.addEventListener('click', advanceStory);
+storySkip.addEventListener('click', () => { audio.unlock(); closeStory(); });
+try {
+  if (!sessionStorage.getItem('stillblue-intro-seen')) {
+    story.hidden = false;
+    showStoryBeat(0);
+  }
+} catch { story.hidden = false; showStoryBeat(0); }
 const keys = new Set();
 let pointerAim = null;
 const attackingPointers = new Set();
@@ -84,6 +124,11 @@ function interact() {
 
 // ---------- input ----------
 addEventListener('keydown', e => {
+  if (!story.hidden) {
+    if (e.key === 'Escape') storySkip.click();
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advanceStory(); }
+    return;
+  }
   audio.unlock();
   const k = e.key.toLowerCase();
   if (k === ' ' || k === 'j') {
@@ -103,7 +148,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => { keys.clear(); clearAttackInput(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); clearAttackInput(); } });
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pointerAim = null; audio.unlock(); });
+addEventListener('pointerdown', e => { if (e.target.closest?.('#story')) return; if (e.pointerType === 'touch') pointerAim = null; audio.unlock(); });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => attackingPointers.delete(e.pointerId));
 function aimAtPointer() {
   if (!pointerAim || state.view !== 'ocean') return;

@@ -10,6 +10,7 @@ const freshProgress = () => ({
   collected: [],                                       // world gem ids already picked up
   gems: Object.fromEntries(Object.keys(GEMS).map(k => [k, 0])),
   seen: {},                                            // monster type -> { first, defeated }
+  rocketHealth: ROCKET.maxIntegrity,
   explored: '0'.repeat(FOG_COLS * FOG_COLS),           // fog-of-war grid
   blackouts: 0,
 });
