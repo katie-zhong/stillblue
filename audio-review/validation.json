@@ -275,84 +275,84 @@
   {
     "id": "radio_intro",
     "passed": true,
-    "frames": 138446,
+    "frames": 159520,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_shallows",
     "passed": true,
-    "frames": 146293,
+    "frames": 155476,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_oxygen_50",
     "passed": true,
-    "frames": 97755,
+    "frames": 103818,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_oxygen_25",
     "passed": true,
-    "frames": 111497,
+    "frames": 114197,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_oxygen_10",
     "passed": true,
-    "frames": 96378,
+    "frames": 95632,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_base_damage",
     "passed": true,
-    "frames": 123386,
+    "frames": 125964,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_artifact",
     "passed": true,
-    "frames": 120926,
+    "frames": 132734,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_return",
     "passed": true,
-    "frames": 118847,
+    "frames": 138400,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_retry",
     "passed": true,
-    "frames": 118980,
+    "frames": 139360,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_say_again",
     "passed": true,
-    "frames": 40773,
+    "frames": 42720,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_wreckage",
     "passed": true,
-    "frames": 111460,
+    "frames": 120925,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
   {
     "id": "radio_deep",
     "passed": true,
-    "frames": 124567,
+    "frames": 142880,
     "peak_dbfs": -5.04,
     "loop_boundary_jump": 0.0
   },
@@ -394,7 +394,7 @@
   {
     "id": "ship_projector_voice_preview",
     "passed": true,
-    "frames": 320320,
+    "frames": 353920,
     "peak_dbfs": -4.15,
     "loop_boundary_jump": 0.0
   }

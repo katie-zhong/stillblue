@@ -1,3 +1,11 @@
+# Individually paced radio (revision 7)
+
+Open [LISTEN.html](LISTEN.html) for the updated radio, including the cabin preview. [Compare every line with revision 6](archive/v6-radio/LISTEN.html). Warm lines have longer, varied sentence gaps and urgent lines remain brisk. The recorded delivery is the same neural voice; pacing changes do not create a new performance. Listener review is needed for emotion and intelligibility.
+
+Run `python audio-review/tools/radio_emotional_pacing.py` (NumPy, SciPy, ffmpeg) to reproduce this pass. The v6 radio and demos are archived once; source MP3s, creature sounds and other categories remain unchanged. The manifest and radio-pacing.json describe the revision.
+
+## Previous pack notes
+
 # Stillblue audio v6: voice inside the rocket
 
 The [combined A creature cry](experiments/a-combined/03_combined_A.wav) is a separate audition combining the original breathy phrase with refined, shorter calls. It appears in the Creatures section of [LISTEN.html](LISTEN.html), with a link to compare the versions. The current creature files are unchanged.
