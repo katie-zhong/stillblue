@@ -1,0 +1,37 @@
+STILLBLUE RADIO DIALOGUE
+
+radio_intro
+You're awake. Good. Stay close to the rocket while your systems recover.
+
+radio_shallows
+Your first objective is in the shallows. Recover the part, then bring it home.
+
+radio_oxygen_50
+Oxygen at half. Keep your route home in mind.
+
+radio_oxygen_25
+Oxygen at twenty five percent. Start heading back.
+
+radio_oxygen_10
+Oxygen critical. Return to the rocket now.
+
+radio_base_damage
+The hull is taking damage. Check your base status when you're clear.
+
+radio_artifact
+Part secured. Bring it back. I'll prepare the repair station.
+
+radio_return
+You're back. Air supply restored. Let's see what you found.
+
+radio_retry
+Systems reset. Take a breath. We can try that again.
+
+radio_say_again
+Say again?
+
+radio_wreckage
+Debris ahead. Keep your light on the gaps between the hulls.
+
+radio_deep
+Signal is weak down here. Keep moving. I'll stay on the channel.
