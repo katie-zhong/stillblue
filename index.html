@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Stillblue field guide: an interactive lore wiki for a small rocket, a strange ocean, and a place to call home.">
+<title>Stillblue · Local lore hub</title>
+<style>
+:root{--paper:#f6faf3;--panel:#edf5ec;--ink:#203e3b;--muted:#597570;--line:#cadbd0;--green:#245f53;--sea:#c8e7df;--blue:#d9edf0;--yellow:#ece5b8;--white:#fcfdf8}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 'Segoe UI',sans-serif}button,input{font:inherit}a{color:var(--green);text-underline-offset:4px}button,a,input{touch-action:manipulation}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #227f95;outline-offset:4px}button{color:inherit}::selection{background:#b5dbcf}.skip{position:fixed;left:10px;top:-70px;background:var(--white);padding:10px;z-index:10}.skip:focus{top:10px}.top{height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:var(--white);gap:16px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:Georgia,serif;font-size:26px;letter-spacing:-1px}.mark{width:32px;height:32px;border:1px solid var(--green);display:grid;place-items:center;font-size:23px;line-height:1}.top-right{display:flex;align-items:center;gap:22px}.label,.eyebrow{font:11px/1.5 Consolas,monospace;letter-spacing:1.6px;text-transform:uppercase}.edition{color:var(--muted)}.spoilers{display:flex;align-items:center;gap:9px;font-size:12px;cursor:pointer}.spoilers input{accent-color:var(--green);width:15px;height:15px}.shell{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1560px;margin:auto}.sidebar{border-right:1px solid var(--line);padding:28px 23px;height:calc(100vh - 75px);position:sticky;top:0;overflow-y:auto;display:flex;flex-direction:column}.searchbox{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--white);padding:9px 10px;margin-bottom:25px}.searchbox input{width:100%;border:0;background:transparent;outline-offset:5px;min-width:0;font-size:12px;color:var(--ink)}.navgroup{margin-bottom:24px}.navgroup p{margin:0 0 7px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.navlink{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--muted);font-size:13px;padding:7px 10px;margin:2px -10px;border-left:2px solid transparent}.navlink:hover{background:#e3efe6;color:var(--ink)}.navlink.active{background:#dfede2;border-left-color:var(--green);color:var(--green);font-weight:600}.navlink small{font:10px Consolas,monospace;opacity:.7}.sidebottom{margin-top:auto;padding-top:24px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.sidebottom p{margin:5px 0}.smallbutton{border:1px solid var(--line);background:transparent;padding:5px 9px;font-size:11px;margin-top:8px}.smallbutton:hover{background:var(--sea)}.workspace{min-width:0;padding:28px 42px 25px}.bread{font:11px Consolas,monospace;color:var(--muted);display:flex;gap:12px;align-items:center;margin-bottom:27px}.bread a{text-decoration:none}.draft{margin-left:auto;font-size:9px;border:1px solid var(--line);padding:3px 7px;letter-spacing:1px}.page-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:34px}.hero{background:var(--sea);border:1px solid #a9ccc0;padding:33px 35px 0;position:relative;overflow:hidden;min-height:292px}.hero .eyebrow{color:#396f62}.hero h1{font:normal clamp(43px,4vw,66px)/1.05 Georgia,serif;letter-spacing:-2px;margin:18px 0 17px;max-width:550px}.hero .intro{font-size:14px;max-width:460px;line-height:1.7;margin-bottom:25px}.herobottom{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #a6ccbe;padding:13px 0;font:10px Consolas,monospace;color:#427569}.wave{height:30px;background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0,transparent 10px,#acd4c6 11px,#acd4c6 12px,transparent 13px,transparent 23px);opacity:.6;margin:0 -35px}.article{min-width:0}.sectiontitle{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin:31px 0 13px}.sectiontitle h2{font:normal 25px Georgia,serif;margin:0;letter-spacing:-.5px}.sectiontitle small{color:var(--muted);font:10px Consolas,monospace}.lede{font:normal 21px/1.65 Georgia,serif;margin:24px 0 14px}.bodycopy p{margin:14px 0}.callout{border-left:3px solid #6da99a;background:#e8f2e9;padding:13px 18px;font-size:13px;margin:22px 0}.callout strong{display:block;font:10px Consolas,monospace;letter-spacing:1px;margin-bottom:5px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{display:block;text-decoration:none;border:1px solid var(--line);padding:18px 20px;background:var(--white);transition:background .15s,transform .15s;position:relative}.card:hover{background:#e8f2e9;transform:translateY(-2px)}.card .num{font:10px Consolas,monospace;color:var(--muted)}.card h3{font:normal 23px Georgia,serif;margin:8px 0}.card p{font-size:12px;color:var(--muted);margin:0;max-width:270px}.arrow{position:absolute;right:18px;top:16px}.rail{font-size:12px}.railbox{border-top:2px solid var(--green);padding:16px 0 20px}.railbox h2{font:11px Consolas,monospace;text-transform:uppercase;letter-spacing:1px;margin:0 0 16px}.railbox dl{margin:0}.railbox dt{color:var(--muted);font-size:10px;margin-top:13px}.railbox dd{margin:2px 0;font-size:12px}.railbox a{display:block;margin:10px 0;text-decoration:none}.quote{font:italic 19px/1.6 Georgia,serif;border-top:1px solid var(--line);padding-top:24px}.quote small{display:block;font:10px Consolas,monospace;margin-top:13px;color:var(--muted)}.foot{border-top:1px solid var(--line);margin-top:35px;padding-top:15px;display:flex;justify-content:space-between;gap:14px;color:var(--muted);font:10px Consolas,monospace}.pagehead{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}.pagehead h1{font:normal 49px/1.13 Georgia,serif;letter-spacing:-1.5px;margin:12px 0}.pagehead p{color:var(--muted);margin:10px 0 0;font-size:15px}.tag{font:10px Consolas,monospace;letter-spacing:1px;border:1px solid var(--line);padding:4px 7px;display:inline-block}.entry{border-top:1px solid var(--line);padding:20px 0}.entry h2{font:normal 26px Georgia,serif;margin:0 0 10px}.entry h3{font:normal 21px Georgia,serif;margin:0 0 8px}.entry p{margin:8px 0;font-size:14px}.entry .label{color:var(--muted);margin-bottom:9px}.entry:first-child{border-top:0}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.fact{background:var(--panel);border:1px solid var(--line);padding:13px}.fact strong{display:block;font:normal 22px Georgia,serif}.fact small{color:var(--muted);font-size:10px}.route{display:flex;gap:15px}.routenumber{font:18px Georgia,serif;border:1px solid var(--line);width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;background:var(--panel)}details{border:1px solid var(--line);padding:12px 16px;background:var(--white);margin:12px 0}summary{cursor:pointer;font-size:13px;font-weight:600}details p{font-size:13px}.spoilerlocked{background:repeating-linear-gradient(135deg,#e9eee5,#e9eee5 6px,#f2f6ed 6px,#f2f6ed 12px);border:1px solid var(--line);padding:22px;text-align:center;font-size:13px}.spoilerlocked button{display:block;margin:12px auto 0;background:var(--green);color:white;border:0;padding:8px 16px;font-size:12px}.spoilercontent{border-left:3px solid #a6a05f;padding:2px 18px;background:#f1f0d9}.spoilercontent h2{padding-top:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{font:10px Consolas,monospace;text-transform:uppercase;letter-spacing:1px;background:var(--panel)}.result{display:block;padding:19px 0;border-bottom:1px solid var(--line);text-decoration:none}.result h2{font:normal 25px Georgia,serif;margin:0 0 4px}.result p{margin:0;color:var(--muted);font-size:13px}.result:hover h2{text-decoration:underline}.empty{padding:30px 0;color:var(--muted)}.pager{display:flex;gap:12px;justify-content:space-between;margin-top:30px}.pager a{border:1px solid var(--line);text-decoration:none;padding:10px 14px;font-size:12px}.pager a:hover{background:var(--sea)}#menu{display:none}.statusdot{display:inline-block;width:6px;height:6px;background:#679981;border-radius:50%;margin-right:5px}@media(min-width:1450px){.workspace{padding-left:55px;padding-right:55px}.page-layout{gap:48px;grid-template-columns:minmax(0,1fr) 230px}}@media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)}.rail{display:none}.workspace{padding:25px 30px}.shell{grid-template-columns:220px minmax(0,1fr)}}@media(max-width:700px){.top{padding:0 18px;height:66px}.edition{display:none}.brand{font-size:23px}.top-right{gap:12px}.spoilers{font-size:10px}#menu{display:block;border:1px solid var(--line);background:transparent;padding:4px 8px;font-size:12px}.shell{display:block}.sidebar{display:none;position:relative;height:auto;border-bottom:1px solid var(--line);border-right:0;padding:20px}.sidebar.open{display:block}.sidebottom{display:none}.workspace{padding:20px}.bread{font-size:10px;margin-bottom:20px;gap:8px}.draft{font-size:8px}.hero{padding:25px 22px 0;min-height:0}.hero h1{font-size:45px}.hero .intro{font-size:13px}.wave{margin:0 -22px}.cards{grid-template-columns:1fr}.pagehead h1{font-size:40px}.facts{grid-template-columns:1fr}.foot{flex-wrap:wrap}.herobottom{font-size:8px}.lede{font-size:20px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<style>
+/* Local Tailwind-style utility subset; no CDN or remote runtime required. */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-3{gap:.75rem}.rounded-xl{border-radius:.75rem}.font-mono{font-family:Consolas,monospace}.text-xs{font-size:.75rem}.text-teal-200{color:#99f6e4}.bg-cyan-950{background:#083344}.border-teal-800{border-color:#115e59}.p-4{padding:1rem}.mb-4{margin-bottom:1rem}.hidden{display:none}
+:root{--paper:#081f2a;--panel:#10353c;--ink:#d7eeea;--muted:#8eb6b8;--line:#26515a;--green:#8ce6cb;--sea:#123e49;--blue:#137b9e;--white:#102d37}body{background:radial-gradient(ellipse at 90% 0,#11536966,transparent 55%),#081f2a}.top{background:#0b2933e8;border-bottom-color:#2b6068}.mark{background:#87e1c8;color:#123b3f;border:0;border-radius:9px}.sidebar{background:#0b2830a8}.navlink:hover{background:#154451;color:#cef7ed}.navlink.active{background:linear-gradient(90deg,#1b5a59,#133e48);color:#a4f4d9;border-left-color:#80e9bc;border-radius:0 7px 7px 0}.searchbox{border-radius:8px;background:#12343e}.hero{border-radius:18px;background:radial-gradient(ellipse at 90% 100%,#296a88,transparent 60%),linear-gradient(135deg,#17534f,#10404f 60%,#0d304c);border-color:#357c7b;box-shadow:0 15px 80px #0003}.hero h1{color:#d8ffee}.hero .eyebrow{color:#9be1d0}.hero .intro{color:#b5dadd}.herobottom{color:#a1d4d1;border-color:#488d8b}.wave{filter:hue-rotate(20deg);opacity:.2}.card{border-radius:12px;background:linear-gradient(135deg,#133d45,#0f303d);border-color:#2c5d65}.card:hover{background:#1d5057}.card h3{color:#b9f6df}.callout{background:#143b42;border-radius:0 10px 10px 0}.quote{color:#94d7cc}.railbox{border-top-color:#62b9bc}.entry{padding:22px 0}.entry h2{color:#b8eddd;font-size:25px}.entry p{line-height:1.85}.pager a{border-radius:8px}.pager a:hover,.smallbutton:hover{background:#22525d}.foot{line-height:1.8}.spoilerlocked{background:repeating-linear-gradient(135deg,#15323c,#15323c 8px,#193b44 8px,#193b44 16px);border-radius:12px}.spoilerlocked button{color:#082e30}.editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#103944;padding:12px 16px;border-bottom:1px solid #38737a}.editbar button,.edit-actions button{border:1px solid #43838a;background:#164955;color:#c8f6e8;border-radius:7px;padding:6px 12px;font-size:12px}.editbar button:hover,.edit-actions button:hover{background:#216473}.editbar label{font-size:12px;display:flex;gap:7px;align-items:center}.editbar .hint{font-size:11px;color:#8cbbc0;margin-right:auto}.editbar input{accent-color:#76dfba}body.editing [data-edit]{outline:1px dashed #64d8b5;outline-offset:5px;border-radius:2px;cursor:text}body.editing [data-edit]:focus{outline:2px solid #8af5cc;background:#174c50}#editstatus{font:10px Consolas,monospace;color:#9be0c8;min-width:90px}.smallbutton{border-radius:5px}.progressbox{border:1px solid #326471;background:#10343e;border-radius:12px;padding:18px;margin:22px 0}.progressbox label{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #244d57;font-size:13px}.progressbox input{accent-color:#83e3c2}.progressbox progress{width:100%;height:8px;accent-color:#75d8c0}.puzzle{padding:20px;border:1px solid #387b83;border-radius:12px;background:linear-gradient(135deg,#174a4d,#10344b);margin:20px 0}.puzzle button{background:#12434d;border:1px solid #63b2ae;color:#b8f4de;border-radius:50%;width:58px;height:58px;font:22px Georgia; margin:12px 6px 12px 0}.puzzle p{font-size:12px;color:#aad7d4}.puzzle output{display:block;font-size:13px;color:#c8f5bd}dialog{color:var(--ink);background:#0e303b;border:1px solid #4f9194;border-radius:12px;width:min(900px,95vw);max-height:90vh;padding:22px}dialog::backdrop{background:#001820cc;backdrop-filter:blur(4px)}dialog textarea{width:100%;height:50vh;background:#061e28;color:#b9e8df;border:1px solid #32616d;padding:14px;font:12px/1.5 Consolas,monospace;border-radius:6px}dialog h2{margin:0;font:26px Georgia}.edit-actions{display:flex;justify-content:space-between;gap:10px;margin:12px 0}.tag{border-color:#3e7d80;color:#91d8ca;border-radius:5px}.skip{background:#174652}.sectiontitle small{color:#91c4c1}@media(max-width:700px){.editbar{padding:10px 18px}.editbar .hint{display:none}.top-right{gap:8px}.hero h1{font-size:43px}}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to article</a>
+<header class="top"><a href="#home" class="brand"><span class="mark" aria-hidden="true">≈</span> stillblue<span style="font:10px Consolas;letter-spacing:1px;margin:8px 0 0 6px">WIKI</span></a><div class="top-right"><span class="edition label">Rocket archive / Pelago</span><label class="spoilers"><input type="checkbox" id="spoilers"> Show story spoilers</label><button id="menu" aria-expanded="false" aria-controls="sidebar">Index</button></div></header>
+<div class="editbar"><label><input id="editMode" type="checkbox"> Edit lore</label><span class="hint">Your lore, always a work in progress.</span><span id="editstatus" role="status" aria-live="polite">Local draft</span><button id="allLore">All lore data</button><button id="exportLore">Export lore ↓</button><button id="importLore">Import lore ↑</button><input class="hidden" id="importFile" type="file" accept=".json,application/json"></div><div class="shell"><aside class="sidebar" id="sidebar"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search the field guide…" aria-label="Search wiki articles"><span style="font:10px Consolas;color:var(--muted)" aria-hidden="true">/</span></label><nav id="navigation" aria-label="Wiki navigation"></nav><div class="sidebottom"><span class="label"><span class="statusdot"></span>Archive online</span><p>Recovered aboard the Little Light.</p><p>Editable lore · edition 0.2</p><button class="smallbutton" id="random">Read a random entry ↗</button></div></aside><div class="workspace"><div class="bread"><a href="#home">FIELD GUIDE</a><span>/</span><span id="crumb">Welcome</span><span class="draft">PROPOSED CANON · 0.1</span></div><div class="page-layout"><main id="main" tabindex="-1"></main><aside class="rail" aria-label="Field notes"><section class="railbox"><h2>On the record</h2><dl><dt>Charted world</dt><dd>Pelago / outer shoals</dd><dt>Safe location</dt><dd><a href="#rocket">The rocket interior ↗</a></dd><dt>Registered vessel</dt><dd><a href="#rocket">The Little Light ↗</a></dd><dt>Current objective</dt><dd>Find the pieces. Find a way.</dd></dl></section><section class="railbox"><h2>Suggested reading</h2><a href="#crash">01 &nbsp; The crash</a><a href="#ocean">02 &nbsp; Into the water</a><a href="#repairs">03 &nbsp; Restore the rocket</a></section><div class="quote">“The ocean has been quiet for seventeen minutes. That is not reassuring.”<small>PIP · MAINTENANCE LOG</small></div></aside></div><footer class="foot"><span>STILLBLUE FIELD GUIDE / ORIGINAL LORE DRAFT</span><span>Leave the rocket. Bring something back.</span></footer></div></div>
+<noscript><p>This interactive field guide needs JavaScript enabled. All lore is embedded in this file and works offline.</p></noscript>
+<dialog id="editor"><div class="edit-actions"><h2>Edit the lore bible</h2><button id="closeEditor">Close</button></div><p class="text-xs">Edit any title, description, category, section, or spoiler flag. Save validates the structure. Changes stay in this browser; export them for backup or sharing.</p><textarea id="loreJson" aria-label="Complete editable lore data" spellcheck="false"></textarea><div class="edit-actions"><span id="jsonStatus" role="status"></span><button id="saveJson">Save lore</button></div></dialog><script>
+'use strict';
+const defaultLore={
+  "home": {
+    "title": "Welcome aboard",
+    "category": "Start here",
+    "description": "A broken rocket. An unfamiliar ocean. Something moving underneath.",
+    "sections": [
+      {
+        "title": "The short version",
+        "text": "You crash on Pelago, an ocean planet that appears peaceful from above. Your rocket, the Little Light, is your only safe place. Leave it to explore drowned ruins, solve environmental puzzles, and fight strange creatures guarding the artifacts you need. Bring those artifacts home and figure out how they fit into the ship."
+      },
+      {
+        "title": "The loop",
+        "text": "Prepare inside the rocket → explore the ocean → survive encounters → recover an artifact → solve a repair puzzle → reach deeper water. As the ship comes back to life, you learn why the planet went quiet."
+      }
+    ]
+  },
+  "crash": {
+    "title": "The crash",
+    "category": "Story",
+    "description": "The descent was an accident. The signal might not have been.",
+    "sections": [
+      {
+        "title": "An unexpected welcome",
+        "text": "An old landing signal pulls the Little Light off course. The ship breaks through a storm and crashes into a shallow lagoon. Its hull survives, but five critical systems fail. A small maintenance drone named Pip wakes you before the cabin floods."
+      },
+      {
+        "title": "The first night",
+        "text": "You patch the airlock, restore emergency lights, and hear tapping against the hull. In the morning, something has arranged fragments of your ship in a circle outside. Pip insists the current could have done it. The fragments are on dry ground."
+      }
+    ]
+  },
+  "rocket": {
+    "title": "The Little Light",
+    "category": "Rocket",
+    "description": "Your shelter, workshop, and central puzzle. Everything comes back here.",
+    "sections": [
+      {
+        "title": "A home inside the hull",
+        "text": "The hub is contained within the rocket. Upgrade the cabin, fabrication bench, equipment racks, scanner, and engine room. There is no outside village to manage. Your limited space becomes more useful and personal with every expedition."
+      },
+      {
+        "title": "Artifacts, not spare parts",
+        "text": "The ocean’s artifacts are not designed for your ship. Rotate lenses, route power, match signals, and assemble mechanisms to make them work. Each successful repair opens another section of the rocket and another route into the ocean."
+      },
+      {
+        "title": "What repair means",
+        "text": "The goal is to make the rocket fly again. The closer you get, the more its restored receiver picks up messages from below. Some are warnings. Some sound like you."
+      }
+    ]
+  },
+  "ocean": {
+    "title": "Into the water",
+    "category": "World",
+    "description": "Cute at the shoreline. Unfamiliar in the ruins. Wrong in the deep.",
+    "sections": [
+      {
+        "title": "The Mint Shallows",
+        "text": "Sunlit pools, curling sea grass, and harmless-looking shell creatures. Learn scavenging and combat around the crash site. A flooded shrine holds the first power artifact."
+      },
+      {
+        "title": "The Sunken Gardens",
+        "text": "Overgrown research domes hide beneath pale green water. Open sluices and redirect reflected light while something mimics your movements behind the glass. Recover the scanning lens."
+      },
+      {
+        "title": "The Hollow Reef",
+        "text": "A maze of coral chambers that carry sound much farther than they should. Follow echoes, break through armored creatures, and retrieve a resonance coil."
+      },
+      {
+        "title": "The Blue Trench",
+        "text": "The water becomes dark azure. Lights move where nothing should be alive. Manage pressure gates, avoid the Lantern Maw, and recover the thermal heart."
+      },
+      {
+        "title": "The Still",
+        "text": "The deepest chamber is perfectly calm. A final mechanism can restore your flight controller. Something has kept it waiting for a compatible ship."
+      }
+    ]
+  },
+  "monsters": {
+    "title": "Things in the water",
+    "category": "Creatures",
+    "description": "Strange shapes, recognizable tells, and very few comforting explanations.",
+    "sections": [
+      {
+        "title": "01 / Buttonback",
+        "text": "A round, mint-colored scavenger that snaps open into a ring of teeth when approached. Its shell closes before it lunges. Dodge the lunge, then strike the exposed underside. First encountered in the shallows."
+      },
+      {
+        "title": "02 / Glasswalker",
+        "text": "A thin creature seen most clearly in reflections. It copies your last movement with a delay. Bait it into a lit chamber, then attack while it tries to repeat a movement it cannot complete."
+      },
+      {
+        "title": "03 / Choir Eel",
+        "text": "Several bodies share one shifting voice. Their call charges nearby reef growths. Interrupt the glowing lead eel to stop the others from striking together."
+      },
+      {
+        "title": "04 / Lantern Maw",
+        "text": "A small friendly light leads through the trench. Behind it is an enormous mouth. Extinguish your lamp to break its pursuit, then use powered ruins to expose its vulnerable gills."
+      },
+      {
+        "title": "05 / The Listener",
+        "text": "It never appears on the scanner. It answers knocks against the rocket from the other side. Its nature belongs to the ending, and is deliberately undecided in this draft."
+      }
+    ]
+  },
+  "artifacts": {
+    "title": "Artifacts & supplies",
+    "category": "Inventory",
+    "description": "Carry back what you can. Be careful what you connect.",
+    "sections": [
+      {
+        "title": "The five artifacts",
+        "text": "A power seed, scanning lens, resonance coil, thermal heart, and flight key restore the rocket’s critical systems. Each comes from a major expedition and requires an assembly puzzle inside the ship."
+      },
+      {
+        "title": "Everyday supplies",
+        "text": "Salvage builds equipment and interior upgrades. Reefglass makes lenses and insulated panels. Tide crystals store energy for tools and advanced repairs. These are found while exploring; they do not replace the unique artifacts."
+      },
+      {
+        "title": "Coins and gems",
+        "text": "For this first version, the economy stays simple: gathered supplies and rare crystals. Coins can be added later if a believable trading system joins the game. There are no premium purchases in this lore draft."
+      }
+    ]
+  },
+  "repairs": {
+    "title": "Restore the rocket",
+    "category": "Progression",
+    "description": "Five expeditions. Five puzzles. A ship that slowly becomes whole.",
+    "sections": [
+      {
+        "title": "01 / Emergency power",
+        "text": "Recover the power seed from the Mint Shallows. Align its contacts and reroute the cabin circuits. Reward: fabrication bench and reliable lights."
+      },
+      {
+        "title": "02 / Sight beyond the hull",
+        "text": "Recover the scanning lens from the Sunken Gardens. Rotate its layers until the projected symbols overlap. Reward: scanner and hidden route detection."
+      },
+      {
+        "title": "03 / A voice in the static",
+        "text": "Recover the resonance coil from the Hollow Reef. Tune three channels to separate a signal from the noise. Reward: receiver and deeper navigation."
+      },
+      {
+        "title": "04 / Keep the heart alive",
+        "text": "Recover the thermal heart from the Blue Trench. Build a closed cooling path without crossing the hot circuit. Reward: pressure equipment and engine access."
+      },
+      {
+        "title": "05 / A way out",
+        "text": "Recover the flight key from the Still. Assemble the final control mechanism using patterns learned in earlier puzzles. Reward: flight, and a choice about the signal beneath you."
+      }
+    ]
+  },
+  "secrets": {
+    "title": "Below the signal",
+    "category": "Spoilers",
+    "description": "A loose mystery, left open for repeated rewrites.",
+    "spoiler": true,
+    "sections": [
+      {
+        "title": "What we think happened",
+        "text": "The ruins belonged to people who learned to use the ocean’s living energy network. They built machines that could listen through it. Eventually, something listened back."
+      },
+      {
+        "title": "Why the rocket matters",
+        "text": "The signal draws damaged ships toward the planet. The artifacts repair the Little Light because the same technology shaped them both. Whether this is a rescue attempt or an escape attempt by something below remains open."
+      },
+      {
+        "title": "The ending, for now",
+        "text": "You can launch, or interrupt the signal before leaving. Both require restoring the rocket. The exact identity of the presence, the fate of the old inhabitants, and the final cost are intentionally undecided."
+      }
+    ]
+  }
+};
+const storageKey='stillblue-lore-v2';
+let pages=structuredClone(defaultLore),spoilers=false,editing=false,completed=[];
+function valid(data){return data&&typeof data==='object'&&!Array.isArray(data)&&Object.keys(defaultLore).every(id=>Object.hasOwn(data,id)&&typeof data[id].title==='string'&&typeof data[id].description==='string'&&typeof data[id].category==='string'&&(data[id].spoiler===undefined||typeof data[id].spoiler==='boolean')&&Array.isArray(data[id].sections)&&data[id].sections.every(s=>s&&typeof s.title==='string'&&typeof s.text==='string'))&&Object.keys(data).length===Object.keys(defaultLore).length}
+try{const saved=JSON.parse(localStorage.getItem(storageKey));if(valid(saved))pages=saved;spoilers=localStorage.getItem('stillblue-spoilers')==='true';const savedChecks=JSON.parse(localStorage.getItem('stillblue-repairs')||'[]');if(Array.isArray(savedChecks))completed=savedChecks.filter(n=>Number.isInteger(n)&&n>=0&&n<5)}catch{}
+const $=id=>document.getElementById(id),main=$('main'),search=$('search'),toggle=$('spoilers');toggle.checked=spoilers;
+const ids=Object.keys(defaultLore),groups=[['Orientation',['home','crash','rocket']],['Beyond the airlock',['ocean','monsters','artifacts']],['Restoration',['repairs','secrets']]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const field=(id,key,value,section=-1)=>'<span data-edit="'+id+':'+section+':'+key+'" '+(editing?'contenteditable="plaintext-only" spellcheck="true"':'')+'>'+esc(value)+'</span>';
+function nav(active){$('navigation').innerHTML=groups.map(([title,items])=>'<section class="navgroup"><p>'+title+'</p>'+items.map(id=>'<a class="navlink '+(active===id?'active':'')+'" '+(active===id?'aria-current="page"':'')+' href="#'+id+'"><span>'+esc(pages[id].title)+'</span><small>'+String(ids.indexOf(id)+1).padStart(2,'0')+'</small></a>').join('')+'</section>').join('')}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(pages));$('editstatus').textContent='Saved locally ✓'}catch{$('editstatus').textContent='Use Export to save'}}
+function closeIndex(){$('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false')}
+function render(){const id=location.hash.slice(1)||'home';const p=Object.hasOwn(pages,id)?pages[id]:null;closeIndex();nav(id);document.body.classList.toggle('editing',editing);if(!p){main.innerHTML='<h1>Uncharted entry</h1><a href="#home">Back to the rocket</a>';return}document.title=p.title+' · Stillblue lore hub';$('crumb').textContent=p.title;
+const head=id==='home'?'<section class="hero"><div class="eyebrow">STILLBLUE / ROCKET ARCHIVE / LORE DRAFT 0.2</div><h1>'+field(id,'title',p.title)+'</h1><p class="intro">'+field(id,'description',p.description)+'</p><div class="herobottom"><span>EXPLORE · FIGHT · RECOVER · REPAIR</span><span>THE ROCKET IS HOME</span></div><div class="wave" aria-hidden="true"></div></section>':'<header class="pagehead"><span class="tag">'+field(id,'category',p.category)+'</span><h1>'+field(id,'title',p.title)+'</h1><p>'+field(id,'description',p.description)+'</p></header>';
+let body=p.spoiler&&!spoilers?'<div class="spoilerlocked">This entry contains the proposed mystery and ending.<button id="reveal">Reveal story spoilers</button></div>':p.sections.map((s,i)=>'<section class="entry"><h2>'+field(id,'title',s.title,i)+'</h2><p>'+field(id,'text',s.text,i)+'</p></section>').join('');
+if(id==='home')body+='<div class="sectiontitle"><h2>Open the archive</h2><small>08 ENTRIES / EDITABLE</small></div><div class="cards">'+['rocket','ocean','monsters','repairs'].map(key=>'<a class="card" href="#'+key+'"><span class="num">'+esc(pages[key].category)+'</span><span class="arrow">↗</span><h3>'+esc(pages[key].title)+'</h3><p>'+esc(pages[key].description)+'</p></a>').join('')+'</div>';
+if(id==='repairs')body+='<section class="progressbox"><div class="flex justify-between items-center gap-3 mb-4"><strong>Restoration notebook</strong><span id="progressText"></span></div><progress id="repairProgress" max="5" value="'+completed.length+'" aria-label="Rocket restoration"></progress>'+p.sections.map((s,i)=>'<label><input class="repairCheck" data-index="'+i+'" type="checkbox" '+(completed.includes(i)?'checked':'')+'>'+esc(s.title)+'</label>').join('')+'<p class="text-xs">A planning checklist for this lore hub. This is not a game save.</p></section>';
+if(id==='artifacts')body+='<section class="puzzle"><div class="label">TRY A REPAIR / LENS ALIGNMENT</div><h2>Calibrate the recovered lens</h2><p>Tap each ring to rotate it. Align the markings with the engraved sequence: Ⅱ · Ⅲ · Ⅰ.</p><div id="rings">'+[0,1,2].map(i=>'<button class="ring" data-ring="'+i+'" aria-label="Rotate lens ring '+(i+1)+'">Ⅰ</button>').join('')+'</div><output id="puzzleStatus" aria-live="polite">The projection is scattered.</output></section>';
+main.innerHTML=head+body+'<div class="pager"><a href="#home">← Rocket archive</a><a href="#'+ids[(ids.indexOf(id)+1)%ids.length]+'">Next entry →</a></div>';if($('reveal'))$('reveal').onclick=()=>{toggle.checked=true;setSpoilers()};updateProgress();let rings=[0,0,0];document.querySelectorAll('.ring').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.ring);rings[n]=(rings[n]+1)%4;b.textContent=['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][rings[n]];$('puzzleStatus').textContent=rings.join() ==='1,2,0'?'Lens aligned. A new route appears on the scanner.':'The projection is scattered.'});document.querySelectorAll('.repairCheck').forEach(b=>b.onchange=()=>{const n=Number(b.dataset.index);completed=completed.filter(x=>x!==n);if(b.checked)completed.push(n);try{localStorage.setItem('stillblue-repairs',JSON.stringify(completed))}catch{}updateProgress()});}
+function updateProgress(){if($('progressText')){$('progressText').textContent=completed.length+' / 5 restored';$('repairProgress').value=completed.length}}
+function setSpoilers(){spoilers=toggle.checked;try{localStorage.setItem('stillblue-spoilers',String(spoilers))}catch{}if(search.value.trim())showSearch();else render()}
+function showSearch(){const q=search.value.trim().toLowerCase();if(!q){render();return}nav('');$('crumb').textContent='Search';const matches=ids.filter(id=>{const p=pages[id];return !(p.spoiler&&!spoilers)&&(p.title+' '+p.description+' '+p.sections.map(s=>s.title+' '+s.text).join(' ')).toLowerCase().includes(q)});main.innerHTML='<header class="pagehead"><div class="eyebrow">Archive search</div><h1>Search the archive</h1><p role="status">'+matches.length+' entries found</p></header>'+matches.map(id=>'<a class="result" href="#'+id+'"><h2>'+esc(pages[id].title)+' ↗</h2><p>'+esc(pages[id].description)+'</p></a>').join('')+(matches.length?'':'<p>No matching entries. Try rocket, lens, or monster.</p>')}
+main.addEventListener('input',e=>{const target=e.target.closest('[data-edit]');if(!editing||!target)return;const [id,index,key]=target.dataset.edit.split(':');if(Number(index)<0)pages[id][key]=target.textContent;else pages[id].sections[Number(index)][key]=target.textContent;persist();nav(id)});
+$('editMode').onchange=()=>{editing=$('editMode').checked;search.value='';render()};toggle.onchange=setSpoilers;search.oninput=showSearch;
+$('allLore').onclick=()=>{$('loreJson').value=JSON.stringify(pages,null,2);$('jsonStatus').textContent='';$('editor').showModal()};$('closeEditor').onclick=()=>$('editor').close();$('saveJson').onclick=()=>{try{const next=JSON.parse($('loreJson').value);if(!valid(next))throw Error('Keep the eight entry IDs and valid title, category, description, and sections fields.');pages=next;persist();$('editor').close();search.value='';render()}catch(e){$('jsonStatus').textContent='Cannot save: '+e.message}};
+$('exportLore').onclick=()=>{const blob=new Blob([JSON.stringify(pages,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stillblue-lore.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('importLore').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const next=JSON.parse(await f.text());if(!valid(next))throw Error('Invalid lore structure');if(!confirm('Replace this browser’s lore with the imported file? Export first if you want to keep your current draft.'))return;pages=next;persist();search.value='';render()}catch(err){$('editstatus').textContent='Import failed';alert('Could not import lore: '+err.message)}finally{e.target.value=''}};
+$('random').onclick=()=>{const choices=ids.filter(id=>id!==(location.hash.slice(1)||'home')&&(!pages[id].spoiler||spoilers));location.hash=choices[Math.floor(Math.random()*choices.length)]};$('menu').onclick=()=>{const open=$('sidebar').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(open))};document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();$('sidebar').classList.add('open');$('menu').setAttribute('aria-expanded','true');search.focus()}if(e.key==='Escape'&&document.activeElement===search){search.value='';render();search.blur()}});window.addEventListener('hashchange',()=>{search.value='';render();main.focus({preventScroll:true});window.scrollTo(0,0)});document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();search.value='';render()}});render();
+</script>
+</body>
+</html>
