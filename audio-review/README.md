@@ -2,7 +2,7 @@
 
 The [combined A creature cry](experiments/a-combined/03_combined_A.wav) is a separate audition combining the original breathy phrase with refined, shorter calls. It appears in the Creatures section of [LISTEN.html](LISTEN.html), with a link to compare the versions. The current creature files are unchanged.
 
-On GitHub, select a WAV file to listen to it directly. To use the complete interactive listening page, clone or download the repository and open `audio-review/LISTEN.html` in a browser; GitHub's file view does not run the HTML page. Review notes are local to each browser and can be exported from the page.
+To use the interactive listening page, clone or download the repository and open `audio-review/LISTEN.html` in a browser; GitHub's file view does not run the HTML page. Individual WAV files can also be downloaded from the repository. Review notes are local to each browser and can be exported from the page.
 
 Open LISTEN.html and start with demo/ship_projector_voice_preview.wav. The preview places the voice over rocket interior hum, with only a short gap between the two lines. All twelve radio lines now use the same in-ship projector/speaker treatment.
 
