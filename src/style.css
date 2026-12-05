@@ -1,7 +1,7 @@
 :root { font-family: 'DM Mono', ui-monospace, monospace; color: #d9f4ed; background: #071b2b; --accent: #7df2d1; --line: #a8edda55; --glass: #092b3dcc; }
 * { box-sizing: border-box; }
 html, body, #game { width: 100%; height: 100%; margin: 0; overflow: hidden; user-select: none; }
-#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 [hidden] { display: none !important; }
 
 /* ---------- HUD ---------- */
@@ -26,7 +26,7 @@ button.denied { animation: nudge .35s; }
 #compass { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 320px; height: 40px; background: linear-gradient(90deg, transparent, #04121d99 20%, #04121d99 80%, transparent); border-radius: 6px; }
 #minimap { position: absolute; right: 20px; top: 20px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid var(--line); cursor: zoom-in; box-shadow: 0 6px 24px #0008; }
 #view-toggle { right: 20px; top: 182px; }
-#attack { right: 92px; bottom: 26px; }
+#attack { right: 92px; bottom: 26px; touch-action: none; }
 #interact { right: 24px; bottom: 26px; width: 60px; height: 60px; }
 body[data-view="rocket"] #attack { display: none; }
 

@@ -11,9 +11,16 @@ const canvas = $('#world'), ctx = canvas.getContext('2d');
 const toggle = $('#view-toggle'), interactBtn = $('#interact'), attackBtn = $('#attack');
 const keys = new Set();
 let pointerAim = null;
+const attackingPointers = new Set();
+
+function clearAttackInput() {
+  attackingPointers.clear();
+  keys.delete(' ');
+  keys.delete('j');
+}
 
 const ocean = createOcean(handle);
-const hud = createHud({ onMapToggle: open => { state.mapOpen = open; audio.play('focus', { volume: .4 }); } });
+const hud = createHud({ onMapToggle: open => { state.mapOpen = open; if (open) clearAttackInput(); audio.play('focus', { volume: .4 }); } });
 const rocket = createRocket({ ocean, emit: handle });
 
 // Game events -> sound and feedback.
@@ -38,6 +45,7 @@ function handle(type, data) {
 
 function setView(view) {
   if (view === state.view) return;
+  clearAttackInput();
   state.view = view;
   const inside = view === 'rocket';
   $('#tip').classList.remove('show');
@@ -53,6 +61,7 @@ function setView(view) {
 }
 
 function blackout() {
+  clearAttackInput();
   const p = state.player;
   state.progress.blackouts += 1; save();
   p.carrying = null; p.hp = 35;
@@ -77,16 +86,25 @@ function interact() {
 addEventListener('keydown', e => {
   audio.unlock();
   const k = e.key.toLowerCase();
+  if (k === ' ' || k === 'j') {
+    if (k === ' ') e.preventDefault();
+    if (state.view !== 'ocean' || state.mapOpen) return;
+    if (e.repeat) return;
+    keys.add(k);
+    ocean.attack();
+    return;
+  }
   keys.add(k);
   if (e.repeat) return;
-  if (k === 'm') state.mapOpen = !state.mapOpen;
+  if (k === 'm') { state.mapOpen = !state.mapOpen; if (state.mapOpen) clearAttackInput(); }
   else if (k === 'escape') state.mapOpen = false;
   else if (k === 'e' || k === 'enter') interact();
-  else if (k === ' ' || k === 'j') { e.preventDefault(); ocean.attack(); }
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); clearAttackInput(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); clearAttackInput(); } });
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pointerAim = null; audio.unlock(); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => attackingPointers.delete(e.pointerId));
 function aimAtPointer() {
   if (!pointerAim || state.view !== 'ocean') return;
   const cam = camera();
@@ -98,13 +116,24 @@ addEventListener('pointermove', e => {
   aimAtPointer();
 });
 canvas.addEventListener('pointerdown', e => {
-  if (state.view !== 'ocean' || state.mapOpen) return;
+  if (e.button !== 0 || state.view !== 'ocean' || state.mapOpen) return;
+  attackingPointers.add(e.pointerId);
+  canvas.setPointerCapture(e.pointerId);
+  if (e.pointerType !== 'touch') pointerAim = { x: e.clientX, y: e.clientY };
   const cam = camera();
   ocean.attack((e.clientX - cam.w / 2) / cam.scale + cam.x, (e.clientY - cam.h / 2) / cam.scale + cam.y);
 });
 toggle.addEventListener('click', tryEnter);
 interactBtn.addEventListener('click', interact);
-attackBtn.addEventListener('click', () => ocean.attack());
+attackBtn.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || state.view !== 'ocean' || state.mapOpen) return;
+  attackingPointers.add(e.pointerId);
+  attackBtn.setPointerCapture(e.pointerId);
+  ocean.attack();
+});
+for (const control of [canvas, attackBtn]) control.addEventListener('lostpointercapture', e => attackingPointers.delete(e.pointerId));
+// Retain keyboard activation of the button without doubling pointer attacks.
+attackBtn.addEventListener('click', e => { if (e.detail === 0 && !state.mapOpen) ocean.attack(); });
 $('#hatch').addEventListener('click', () => setView('ocean'));
 
 // Hover tooltips for anything with data-tip.
@@ -140,6 +169,7 @@ function frame(now) {
   }
   ocean.update(dt, input);
   aimAtPointer();
+  if (state.view === 'ocean' && !state.mapOpen && (attackingPointers.size || keys.has(' ') || keys.has('j'))) ocean.attack();
   if (state.view === 'ocean') ocean.render(ctx, camera());
   else rocket.update(dt, keys);
   hud.update(dt, rocket.view);
