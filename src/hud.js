@@ -2,6 +2,8 @@
 import { WORLD, ROCKET, PARTS, PLAYER, STATIONS } from './data.js';
 import { state, FOG_CELL, FOG_COLS, nextPart } from './state.js';
 import { artifactPosition } from './artifacts.js';
+import { ROCKET_SVG, drawRocketIcon } from './icons.js';
+import { drawSprite } from './sprites.js';
 
 const $ = s => document.querySelector(s);
 const TAU = Math.PI * 2;
@@ -13,7 +15,8 @@ export function createHud({ onMapToggle }) {
   const compass = $('#compass'), cctx = compass.getContext('2d');
   const mini = $('#minimap'), mctx = mini.getContext('2d');
   const mapLayer = $('#map'), big = $('#map canvas'), bctx = big.getContext('2d');
-  const toast = $('#toast');
+  const toast = $('#toast'), lostEl = $('#lost');
+  for (const el of document.querySelectorAll('.rocket-glyph')) el.innerHTML = ROCKET_SVG;
 
   mini.addEventListener('click', () => onMapToggle(true));
   $('#map-close').addEventListener('click', () => onMapToggle(false));
@@ -40,6 +43,7 @@ export function createHud({ onMapToggle }) {
     }
     for (const m of markers) {
       const x = Math.max(10, Math.min(w - 10, px(m.deg)));
+      if (m.rocket) { drawRocketIcon(cctx, x, 22, 20, m.color); continue; }
       cctx.fillStyle = m.color; cctx.font = '15px DM Mono, monospace'; cctx.fillText(m.icon, x, 21);
     }
     cctx.fillStyle = '#7df2d1'; cctx.beginPath(); cctx.moveTo(w / 2 - 5, h); cctx.lineTo(w / 2 + 5, h); cctx.lineTo(w / 2, h - 6); cctx.fill();
@@ -64,7 +68,10 @@ export function createHud({ onMapToggle }) {
     }
     ctx.fill();
     // Rocket
-    ctx.fillStyle = '#e8f4ec'; ctx.beginPath(); ctx.arc(X(ROCKET.x), Y(ROCKET.y), Math.max(4, ROCKET.r * s), 0, TAU); ctx.fill();
+    const rr = Math.max(9, ROCKET.r * s * 1.4);
+    ctx.fillStyle = '#04121dcc'; ctx.beginPath(); ctx.arc(X(ROCKET.x), Y(ROCKET.y), rr, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#f0a16f'; ctx.lineWidth = 1.5; ctx.stroke();
+    drawRocketIcon(ctx, X(ROCKET.x), Y(ROCKET.y), rr * 1.6, '#f4fbf8');
     // Objective
     const part = nextPart(PARTS);
     if (part && !state.progress.carriedPart) {
@@ -76,14 +83,27 @@ export function createHud({ onMapToggle }) {
     // Player arrow
     if (state.view === 'ocean' || full) {
       const p = state.player, a = p.heading * Math.PI / 180;
-      ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(a);
-      ctx.fillStyle = '#7df2d1'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 5); ctx.lineTo(0, 2); ctx.lineTo(-5, 5); ctx.fill();
-      ctx.restore();
+      const ps = full ? 30 : 24;
+      ctx.fillStyle = '#7df2d144'; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), ps * .6, 0, TAU); ctx.fill();
+      // Heading tick on the halo, then the divernaut portrait.
+      ctx.fillStyle = '#7df2d1'; ctx.beginPath(); ctx.arc(X(p.x) + Math.sin(a) * ps * .6, Y(p.y) - Math.cos(a) * ps * .6, 2.5, 0, TAU); ctx.fill();
+      if (!drawSprite(ctx, 'player', X(p.x), Y(p.y), ps, { flip: p.heading > 180 })) {
+        ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(a);
+        ctx.fillStyle = '#7df2d1'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 5); ctx.lineTo(0, 2); ctx.lineTo(-5, 5); ctx.fill();
+        ctx.restore();
+      }
     }
   }
 
   let toastT = 0;
   function flash(html) { toast.innerHTML = html; toast.classList.add('show'); toastT = 2.2; }
+  // Big centred warning for losing air or health outside. `icon` sits above the words.
+  function lost(icon, words, ms = 0) {
+    lostEl.querySelector('b').innerHTML = icon; lostEl.querySelector('i').textContent = words;
+    lostEl.classList.add('show');
+    if (ms) setTimeout(() => lostEl.classList.remove('show'), ms);
+  }
+  const clearLost = () => lostEl.classList.remove('show');
 
   function update(dt, interior) {
     const p = state.player;
@@ -91,6 +111,7 @@ export function createHud({ onMapToggle }) {
     hpBar.style.transform = `scaleX(${p.hp / PLAYER.maxHp})`;
     rocketBar.style.transform = `scaleX(${state.progress.rocketHealth / ROCKET.maxIntegrity})`;
     o2El.classList.toggle('low', p.o2 < 25);
+    o2El.classList.toggle('empty', p.o2 <= 0 && state.view === 'ocean');
     hpEl.classList.toggle('low', p.hp < 30);
     rocketEl.classList.toggle('low', state.progress.rocketHealth < ROCKET.maxIntegrity * 0.25);
     const part = PARTS.find(x => x.id === state.progress.carriedPart);
@@ -99,7 +120,7 @@ export function createHud({ onMapToggle }) {
 
     if (state.view === 'ocean') {
       const target = nextPart(PARTS);
-      const markers = [{ deg: bearing(ROCKET.x - p.x, ROCKET.y - p.y), icon: '⌂', color: '#e8f4ec' }];
+      const markers = [{ deg: bearing(ROCKET.x - p.x, ROCKET.y - p.y), rocket: true, color: '#f4fbf8' }];
       if (target && !state.progress.carriedPart) { const pos = artifactPosition(target); markers.push({ deg: bearing(pos.x - p.x, pos.y - p.y), icon: '◆', color: target.color }); }
       drawCompass(p.heading, markers);
     } else {
@@ -118,5 +139,5 @@ export function createHud({ onMapToggle }) {
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) toast.classList.remove('show'); }
   }
 
-  return { update, flash };
+  return { update, flash, lost, clearLost };
 }

@@ -1,41 +1,70 @@
 // Sound playback using the audio-review pack. Files load lazily on first play.
+const pack = path => new URL(`../audio-review/${path}.wav`, import.meta.url).href;
 const SOUNDS = {
-  swing:    new URL('../audio-review/effects/attack_swing.wav', import.meta.url).href,
-  hit:      new URL('../audio-review/effects/attack_hit.wav', import.meta.url).href,
-  hurt:     new URL('../audio-review/effects/player_damage.wav', import.meta.url).href,
-  airlock:  new URL('../audio-review/effects/airlock_cycle.wav', import.meta.url).href,
-  splash:   new URL('../audio-review/effects/water_entry.wav', import.meta.url).href,
-  lock:     new URL('../audio-review/effects/repair_lock.wav', import.meta.url).href,
-  pickup:   new URL('../audio-review/interface/artifact_pickup.wav', import.meta.url).href,
-  repaired: new URL('../audio-review/interface/repair_complete.wav', import.meta.url).href,
-  photo:    new URL('../audio-review/interface/journal_found.wav', import.meta.url).href,
-  o2_50:    new URL('../audio-review/interface/oxygen_50.wav', import.meta.url).href,
-  o2_25:    new URL('../audio-review/interface/oxygen_25.wav', import.meta.url).href,
-  o2_10:    new URL('../audio-review/interface/oxygen_10.wav', import.meta.url).href,
-  blackout: new URL('../audio-review/interface/level_restart.wav', import.meta.url).href,
-  denied:   new URL('../audio-review/interface/ui_denied.wav', import.meta.url).href,
-  confirm:  new URL('../audio-review/interface/ui_confirm.wav', import.meta.url).href,
-  focus:    new URL('../audio-review/interface/ui_focus.wav', import.meta.url).href,
-  chitter:  new URL('../audio-review/creatures/creature_shallows_chitter.wav', import.meta.url).href,
-  growl:    new URL('../audio-review/creatures/creature_wreckage_growl.wav', import.meta.url).href,
-  close:    new URL('../audio-review/creatures/creature_close_growl.wav', import.meta.url).href,
-  wounded:  new URL('../audio-review/creatures/creature_wounded_cry.wav', import.meta.url).href,
+  swing:    pack('effects/attack_swing'),
+  hit:      pack('effects/attack_hit'),
+  hurt:     pack('effects/player_damage'),
+  airlock:  pack('effects/airlock_cycle'),
+  splash:   pack('effects/water_entry'),
+  lock:     pack('effects/repair_lock'),
+  turn:     pack('effects/repair_turn'),
+  creak:    pack('effects/hull_creak'),
+  impact:   pack('effects/distant_hull_impact'),
+  step1:    pack('effects/metal_step_1'),
+  step2:    pack('effects/metal_step_2'),
+  stroke1:  pack('effects/swim_stroke_1'),
+  stroke2:  pack('effects/swim_stroke_2'),
+  stroke3:  pack('effects/swim_stroke_3'),
+  pickup:   pack('interface/artifact_pickup'),
+  repaired: pack('interface/repair_complete'),
+  photo:    pack('interface/journal_found'),
+  o2_50:    pack('interface/oxygen_50'),
+  o2_25:    pack('interface/oxygen_25'),
+  o2_10:    pack('interface/oxygen_10'),
+  alert:    pack('interface/base_alert'),
+  blackout: pack('interface/level_restart'),
+  denied:   pack('interface/ui_denied'),
+  confirm:  pack('interface/ui_confirm'),
+  focus:    pack('interface/ui_focus'),
+  radioOpen:  pack('interface/radio_open'),
+  radioClose: pack('interface/radio_close'),
+  chitter:  pack('creatures/creature_shallows_chitter'),
+  lunge:    pack('creatures/creature_shallows_lunge'),
+  growl:    pack('creatures/creature_wreckage_growl'),
+  close:    pack('creatures/creature_close_growl'),
+  wounded:  pack('creatures/creature_wounded_cry'),
+  deepcall: pack('creatures/creature_deep_call'),
+  roar:     pack('creatures/creature_distant_roar'),
+  boss:     pack('creatures/creature_boss_warning'),
   hullKnocks: '/audio/hull-knocks.wav',
 };
+// Radio voice lines (audio-review/radio). Subtitles live in audio-review/manifest.json.
+const RADIO = Object.fromEntries(['intro', 'shallows', 'wreckage', 'deep', 'oxygen_50', 'oxygen_25', 'oxygen_10',
+  'base_damage', 'artifact', 'return', 'retry', 'say_again'].map(k => [k, pack(`radio/radio_${k}`)]));
 const LOOPS = {
-  ocean:  new URL('../audio-review/ambience/amb_shallows.wav', import.meta.url).href,
-  rocket: new URL('../audio-review/ambience/amb_rocket_interior.wav', import.meta.url).href,
+  ocean:    pack('ambience/amb_shallows'),
+  shallows: pack('ambience/amb_shallows'),
+  wreckage: pack('ambience/amb_wreckage'),
+  deep:     pack('ambience/amb_deep'),
+  rocket:   pack('ambience/amb_rocket_interior'),
   story: '/audio/ocean-bed.wav',
+};
+const MUSIC = {
+  harbor: pack('music/music_safe_harbor'),
+  depths: pack('music/music_uncertain_depths'),
 };
 
 let unlocked = false, ctx = null, loop = null, loopKey = null;
 const lastPlayed = {};
+
+export const isUnlocked = () => unlocked;
 
 export function unlock() {
   if (unlocked) return;
   unlocked = true;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (loopKey) setLoop(loopKey, true);
+  if (musicKey) setMusic(musicKey, true);
 }
 
 export function play(key, { volume = 0.7, throttle = 0, rate = 1 } = {}) {
@@ -123,14 +152,65 @@ export function creature(type, kind) {
   voice();
 }
 
+// Looping beds crossfade so zone changes in the ocean are not abrupt.
+function fadeTo(el, target, secs, then) {
+  const from = el.volume, t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / (secs * 1000));
+    el.volume = from + (target - from) * k;
+    if (k < 1) requestAnimationFrame(step); else then?.();
+  };
+  step();
+}
+function swapLoop(old, url, volume, fade) {
+  if (old) fadeTo(old, 0, fade, () => old.pause());
+  if (!url) return null;
+  const el = new Audio(url);
+  el.loop = true; el.volume = 0;
+  el.play().catch(() => {});
+  fadeTo(el, volume, fade);
+  return el;
+}
+
 export function setLoop(key, force = false) {
   if (key === loopKey && !force) return;
   loopKey = key;
   if (!unlocked) return;
-  if (loop) loop.pause();
-  loop = new Audio(LOOPS[key]);
-  loop.loop = true; loop.volume = 0.28;
-  loop.play().catch(() => {});
+  loop = swapLoop(loop, LOOPS[key], 0.28, 1.2);
+}
+
+let music = null, musicKey = null;
+export function setMusic(key, force = false) {
+  if (key === musicKey && !force) return;
+  musicKey = key;
+  if (!unlocked) return;
+  music = swapLoop(music, MUSIC[key], 0.16, 2.5);
+}
+
+// Radio: a click, the voice line, a click. One line at a time; repeats are throttled per line.
+let radioBusy = false;
+const radioLast = {};
+export function radio(key, { throttle = 0, force = false } = {}) {
+  if (!unlocked || !RADIO[key]) return;
+  const now = performance.now();
+  if (throttle && now - (radioLast[key] || -Infinity) < throttle * 1000) return;
+  if (radioBusy && !force) return;
+  radioLast[key] = now; radioBusy = true;
+  play('radioOpen', { volume: .35 });
+  const line = new Audio(RADIO[key]);
+  line.volume = .85;
+  const done = () => { if (!radioBusy) return; radioBusy = false; play('radioClose', { volume: .3 }); };
+  line.addEventListener('ended', done); line.addEventListener('error', done);
+  setTimeout(() => line.play().catch(done), 180);
+}
+
+// Alternating swim strokes while the diver is moving.
+let strokeT = 0, strokeI = 0;
+export function swim(dt, speed) {
+  strokeT -= dt;
+  if (speed < 60 || strokeT > 0) return;
+  strokeT = .75 + Math.random() * .2;
+  play(`stroke${strokeI++ % 3 + 1}`, { volume: .16 + Math.min(.12, speed / 2000) });
 }
 
 // Synthesised rising hiss for the oxygen tank refill.

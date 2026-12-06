@@ -183,3 +183,16 @@ figure:hover b { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) { .story *, .story, #tour * { animation: none !important; transition: none !important; } }
+
+/* Rocket icon (src/icons.js) */
+.icon-rocket { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; }
+.bar .rocket-glyph { color: #f0a16f; opacity: 1; font-size: 17px; line-height: 0; }
+#view-toggle .icon-rocket { width: 30px; height: 30px; color: #f4fbf8; filter: drop-shadow(0 0 4px #7df2d188); }
+#toast .icon-rocket { color: #f4fbf8; }
+
+/* Oxygen / vitals lost */
+#o2.empty div { box-shadow: 0 0 0 1px #fa957c, 0 0 12px #fa957caa; animation: pulse .4s infinite alternate; }
+#lost { position: absolute; left: 50%; top: 42%; z-index: 25; transform: translate(-50%, -50%) scale(.92); display: grid; justify-items: center; gap: 6px; pointer-events: none; opacity: 0; transition: opacity .3s, transform .3s; color: #ffb2a4; text-shadow: 0 0 18px #ff3b2b99, 0 2px 0 #04121d; }
+#lost.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#lost b { font-size: 54px; line-height: 1; animation: pulse .6s infinite alternate; }
+#lost i { font-style: normal; font-size: 26px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }

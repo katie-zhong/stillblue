@@ -54,12 +54,12 @@
         <div id="vitals">
           <div class="bar" id="o2" aria-label="Oxygen"><span>O₂</span><div><i></i></div></div>
           <div class="bar" id="hp" aria-label="Health"><span>♥</span><div><i></i></div></div>
-          <div class="bar" id="rocket-hp" aria-label="Rocket integrity" data-tip="Rocket integrity"><span>⌂</span><div><i></i></div></div>
+          <div class="bar" id="rocket-hp" aria-label="Rocket integrity" data-tip="Rocket integrity"><span class="rocket-glyph"></span><div><i></i></div></div>
           <div id="carry" aria-label="Carrying a part">◆</div>
         </div>
         <canvas id="compass" aria-label="Compass"></canvas>
         <canvas id="minimap" aria-label="Map" title="Map (M)"></canvas>
-        <button id="view-toggle" aria-label="Enter the rocket" title="Enter the rocket">⌂</button>
+        <button id="view-toggle" aria-label="Enter the rocket" title="Enter the rocket"></button>
         <button id="attack" aria-label="Attack" title="Attack (Space)">✦</button>
         <button id="interact" aria-label="Interact" title="Interact (E)">◎</button>
         <div id="toast" aria-live="polite"></div>
@@ -70,6 +70,7 @@
       </div>
       <div id="tip" role="tooltip"></div>
       <div id="shade"></div>
+      <div id="lost" aria-live="assertive"><b></b><i></i></div>
       <section id="story" class="story" hidden aria-modal="true" role="dialog" aria-label="Intro">
         <div class="story__stage" aria-hidden="true"></div>
         <div class="story__line" aria-live="polite"></div>

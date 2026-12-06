@@ -61,7 +61,8 @@ for (const imagesAvailable of [true, false]) {
     ocean.render(ctx, { x: player.x, y: player.y, w: 800, h: 600, scale: 1 });
     if (imagesAvailable) assert.ok(calls.images.includes(`/sprites/monsters/${monster.type}.png`));
     else assert.ok(calls.fills.includes(monster.def.color), 'monster fallback should be drawn');
-    assert.ok(calls.fills.includes('#e8f4ec'), 'player placeholder should be drawn');
+    if (imagesAvailable) assert.ok(calls.images.includes('/sprites/player.png'), 'player art should be drawn');
+    else assert.ok(calls.fills.includes('#e8f4ec'), 'player placeholder should be drawn');
   });
 }
 

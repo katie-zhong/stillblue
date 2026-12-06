@@ -6,6 +6,8 @@ export const SPRITE_URLS = {
   player: null, rocket: null, rock: null, part: null,
   seaglass: null, pearl: null, emberstone: null,
 };
+// Divernaut (FINAL GRAPHICS / Main character): front view, normal and taking-damage poses.
+for (const v of ['player', 'player_hurt']) SPRITE_URLS[v] = `${import.meta.env.BASE_URL}sprites/${v}.png`;
 // Creature art from the FINAL GRAPHICS page: a normal and a taking-damage (`_hurt`) pose each.
 const MONSTER_ART = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
 for (const k of MONSTER_ART) for (const v of [k, `${k}_hurt`]) SPRITE_URLS[v] = `${import.meta.env.BASE_URL}sprites/monsters/${v}.png`;
