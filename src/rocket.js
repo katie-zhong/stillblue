@@ -1,119 +1,123 @@
-// Rocket interior: a 360° pannable room with interactive stations.
-import { STATIONS, PARTS, GEMS, MONSTERS, PLAYER, ROCKET } from './data.js';
-import { state, save, nextPart } from './state.js';
-import { drawPortrait } from './sprites.js';
+// Submersible interior: Figma room views panned side by side, with live overlays.
+// The game opens here; the hatch in the central view leads outside to the current level.
+import { VIEWS, PARTS, GEMS, MONSTERS, PLAYER, ROCKET, LEVELS } from './data.js';
+import { state, clearedCount, currentLevel, levelPart, levelProgress } from './state.js';
+import { spriteUrl } from './sprites.js';
 
 const $ = s => document.querySelector(s);
-const FOV = 100;                      // degrees visible across the screen
-const wrap = d => ((d % 360) + 540) % 360 - 180;
+const N = VIEWS.length;
+const wrapView = d => ((d % N) + N * 1.5) % N - N / 2;           // -N/2 .. N/2
 const bearing = (dx, dy) => (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+const pct = (x, y, w, h, W = 800, H = 448) => `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%`;
+
+// Cabinet cells in the artwork (4 columns x 3 rows). Each item cell is hidden by a copy of an
+// empty cell from the same column until it is earned.
+const CAB_COLS = [185, 295, 405, 515], CAB_ROWS = [65, 170, 272], CAB_W = 105, CAB_H = 100;
+const CAB_EMPTY = [2, 1, 2, 0];                                    // empty row per column
+const CABINET = [
+  { cell: [0, 0], gem: 'seaglass', min: 1 },  { cell: [2, 1], gem: 'seaglass', min: 6 },
+  { cell: [0, 2], gem: 'pearl', min: 1 },     { cell: [1, 0], gem: 'pearl', min: 6 },
+  { cell: [0, 1], gem: 'emberstone', min: 1 }, { cell: [2, 3], gem: 'emberstone', min: 5 },
+  { cell: [1, 2], cleared: 1 },               { cell: [1, 3], cleared: 2 },
+];
+// Machine bay: one column of salvaged components per installed part.
+const BAY = [[228, 107], [340, 105], [450, 115]], BAY_ROWS = [[128, 60], [190, 57]];
+// Photo wall: the six prints, in monster order.
+const PHOTOS = [[142, 100], [313, 97], [463, 99], [163, 238], [310, 252], [477, 238]];
+const PHOTO_ORDER = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
 
 export function createRocket({ ocean, emit }) {
-  const root = $('#rocket'), wall = $('#pano');
-  const stations = STATIONS.map(s => ({ ...s, el: root.querySelector(`[data-station="${s.id}"]`) }));
-  const view = { yaw: 0, panInput: 0 };
+  const root = $('#rocket');
+  const viewEls = VIEWS.map(v => root.querySelector(`[data-view="${v.id}"]`));
+  const view = { pos: 0, target: 0, get yaw() { return (this.pos / N) * 360; } };
   const wctx = $('#window-view').getContext('2d');
 
   // ---------- panning ----------
   let drag = null;
-  root.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, yaw: view.yaw, moved: 0 }; root.setPointerCapture(e.pointerId); root.classList.add('grabbing'); });
-  root.addEventListener('pointermove', e => { if (!drag) return; drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x)); view.yaw = (drag.yaw - (e.clientX - drag.x) * FOV / innerWidth + 360) % 360; });
-  const endDrag = e => {
-    // A click without dragging turns to face the station under the pointer.
-    if (drag && drag.moved < 5 && e.type === 'pointerup') {
-      const hit = stations.find(s => s.el.style.display !== 'none' && s.el.contains(document.elementFromPoint(e.clientX, e.clientY)));
-      if (hit && Math.abs(wrap(hit.angle - view.yaw)) > 8) turnTo(hit.angle);
-    }
+  root.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, #debrief')) return;
+    drag = { x: e.clientX, pos: view.pos, moved: 0 };
+    root.setPointerCapture(e.pointerId); root.classList.add('grabbing');
+  });
+  root.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
+    view.pos = view.target = drag.pos - (e.clientX - drag.x) / innerWidth;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const delta = view.pos - drag.pos;
+    // A short flick is enough to move to the neighbouring view.
+    view.target = Math.abs(delta) > .12 ? drag.pos + Math.sign(delta) * Math.max(1, Math.round(Math.abs(delta))) : drag.pos;
     drag = null; root.classList.remove('grabbing');
   };
   root.addEventListener('pointerup', endDrag); root.addEventListener('pointercancel', endDrag);
-  root.addEventListener('wheel', e => { view.yaw = (view.yaw + (e.deltaX || e.deltaY) * .15 + 360) % 360; }, { passive: true });
-  for (const [sel, dir] of [['#pan-left', -1], ['#pan-right', 1]]) {
-    const b = $(sel);
-    b.addEventListener('pointerdown', () => { view.panInput = dir; });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (view.panInput === dir) view.panInput = 0; });
-  }
-  let turnTarget = null;
-  const turnTo = angle => { turnTarget = angle; };
+  let wheelT = 0;
+  root.addEventListener('wheel', e => {
+    if (performance.now() - wheelT < 350) return;
+    const d = e.deltaX || e.deltaY; if (Math.abs(d) < 8) return;
+    wheelT = performance.now(); step(Math.sign(d));
+  }, { passive: true });
+  $('#pan-left').addEventListener('click', () => step(-1));
+  $('#pan-right').addEventListener('click', () => step(1));
+  const step = dir => { view.target = Math.round(view.target) + dir; };
+  const turnTo = id => { const i = VIEWS.findIndex(v => v.id === id); view.target = view.pos + wrapView(i - view.pos); };
+
+  // ---------- central view ----------
+  const centralBg = $('#central-bg'), dots = $('#level-dots');
+  dots.innerHTML = LEVELS.map(l => `<i data-tip="${l.name}"></i>`).join('');
+  $('#go-out').addEventListener('click', () => emit('go-outside'));
 
   // ---------- dashboard ----------
-  const dash = {
-    o2: $('#dash-o2'), hp: $('#dash-hp'), parts: $('#dash-parts'), task: $('#dash-task'),
-    install: $('#install'), gems: $('#dash-gems'), seen: $('#dash-seen'), blackouts: $('#dash-blackouts'),
-  };
-  dash.parts.innerHTML = PARTS.map(p => `<span class="slot" data-part="${p.id}" style="--c:${p.color}" data-tip="${p.name}"></span>`).join('');
-  dash.install.addEventListener('click', install);
+  const dash = { level: $('#dash-level'), o2: $('#dash-o2 i'), hp: $('#dash-hp i'), task: $('#dash-task') };
   $('#reset').addEventListener('click', () => { if (confirm('Erase all progress?')) emit('reset'); });
 
-  function install() {
-    const p = state.player;
-    if (!p.carrying) return false;
-    state.progress.installed.push(p.carrying);
-    p.carrying = null; save();
-    emit('installed');
-    renderCollections();
-    return true;
-  }
-
-  function ring(el, value, color) {
-    el.style.setProperty('--v', value); el.style.setProperty('--c', color);
-    el.querySelector('b').textContent = Math.round(value);
-  }
-
   function renderDashboard() {
-    const p = state.player, prog = state.progress;
-    ring(dash.o2, p.o2 / PLAYER.maxO2 * 100, p.o2 < 25 ? '#fa957c' : '#7df2d1');
-    ring(dash.hp, p.hp / PLAYER.maxHp * 100, p.hp < 30 ? '#fa957c' : '#f0d98b');
-    for (const el of dash.parts.children) {
-      const id = el.dataset.part;
-      el.className = 'slot' + (prog.installed.includes(id) ? ' done' : p.carrying === id ? ' carried' : '');
-    }
-    const target = nextPart(PARTS);
-    dash.install.hidden = !p.carrying;
-    if (p.carrying) {
-      const part = PARTS.find(x => x.id === p.carrying);
-      dash.task.innerHTML = `<i style="color:${part.color}">◆</i><span>${part.name}</span>`;
-    } else if (target) {
+    const p = state.player, lvl = currentLevel(), target = levelPart();
+    dash.level.innerHTML = `${LEVELS.map(l => `<i class="${state.progress.installed.includes(l.part) ? 'done' : l === lvl ? 'now' : ''}"></i>`).join('')}<span>${lvl.name}</span>`;
+    dash.o2.style.transform = `scaleX(${p.o2 / PLAYER.maxO2})`;
+    dash.hp.style.transform = `scaleX(${p.hp / PLAYER.maxHp})`;
+    if (target) {
       const dist = Math.round(Math.hypot(target.x - ROCKET.x, target.y - ROCKET.y) / 10);
       const deg = bearing(target.x - ROCKET.x, target.y - ROCKET.y);
       dash.task.innerHTML = `<i style="color:${target.color}">◆</i><span>${target.name}</span><em style="transform:rotate(${deg}deg)">↑</em><small>${dist}m</small>`;
-    } else {
-      dash.task.innerHTML = '<i>✦</i>';
-    }
-    dash.gems.textContent = Object.values(prog.gems).reduce((a, b) => a + b, 0);
-    dash.seen.textContent = `${Object.keys(prog.seen).length}/${Object.keys(MONSTERS).length}`;
-    dash.blackouts.textContent = prog.blackouts;
+    } else dash.task.innerHTML = '<i>✦</i>';
   }
 
-  // ---------- trophy cabinet & photo wall ----------
-  const cabinet = $('#cabinet-items'), photos = $('#photo-items');
-  cabinet.innerHTML = [
-    ...Object.entries(GEMS).map(([k, g]) => `<figure data-gem="${k}"><canvas width="96" height="96"></canvas><b></b></figure>`),
-    ...PARTS.map(p => `<figure data-trophy="${p.id}"><canvas width="96" height="96"></canvas></figure>`),
-  ].join('');
-  photos.innerHTML = Object.keys(MONSTERS).map(k => `<figure data-monster="${k}"><canvas width="120" height="96"></canvas></figure>`).join('');
+  // ---------- collections ----------
+  const cabinet = $('#cabinet-items'), cabCaption = $('#cabinet-caption');
+  cabinet.innerHTML = CABINET.map(({ cell: [r, c] }, i) => {
+    const ex = CAB_COLS[c], ey = CAB_ROWS[CAB_EMPTY[c]];
+    const bg = `background-size:${800 / CAB_W * 100}% auto;background-position:${ex / (800 - CAB_W) * 100}% ${ey / (448 - CAB_H) * 100}%`;
+    return `<div class="cover" data-i="${i}" style="${pct(CAB_COLS[c], CAB_ROWS[r], CAB_W, CAB_H)};${bg}"></div>`;
+  }).join('');
+  const bay = $('#machine-items'), bayCaption = $('#machine-caption');
+  bay.innerHTML = PARTS.map((p, i) => BAY_ROWS.map(([y, h]) => `<div class="slot-cover" data-part="${p.id}" style="${pct(BAY[i][0], y, BAY[i][1], h)}"></div>`).join('')).join('');
+  const photos = $('#photo-items');
+  photos.innerHTML = PHOTO_ORDER.map((k, i) => `<figure data-monster="${k}" style="${pct(PHOTOS[i][0], PHOTOS[i][1], 114, 108)}"><img alt="" draggable="false"></figure>`).join('');
 
   function renderCollections() {
-    const prog = state.progress;
-    for (const fig of cabinet.querySelectorAll('[data-gem]')) {
-      const k = fig.dataset.gem, n = prog.gems[k];
-      fig.classList.toggle('empty', n === 0);
-      fig.querySelector('b').textContent = n ? `×${n}` : '';
-      fig.dataset.tip = `${GEMS[k].name} ×${n}`;
-      drawPortrait(fig.querySelector('canvas'), k, n ? GEMS[k].color : '#24455a', 'gem');
-    }
-    for (const fig of cabinet.querySelectorAll('[data-trophy]')) {
-      const part = PARTS.find(p => p.id === fig.dataset.trophy), have = prog.installed.includes(part.id);
-      fig.classList.toggle('empty', !have);
-      fig.dataset.tip = have ? part.name : '?';
-      drawPortrait(fig.querySelector('canvas'), 'part', have ? part.color : '#24455a', 'gem');
-    }
-    for (const fig of photos.querySelectorAll('[data-monster]')) {
+    const prog = state.progress, cleared = clearedCount();
+    const stage = Math.min(3, cleared + 1);
+    centralBg.src = `/art/rooms/stage${stage}.jpg`;
+    root.querySelector('[data-view="central"] .scene').dataset.stage = stage;
+    CABINET.forEach((item, i) => {
+      const have = item.gem ? prog.gems[item.gem] >= item.min : cleared >= item.cleared;
+      cabinet.querySelector(`[data-i="${i}"]`).classList.toggle('open', have);
+    });
+    cabCaption.innerHTML = Object.entries(GEMS).map(([k, g]) => `<span data-tip="${g.name}"><i style="color:${g.color}">◆</i> ${prog.gems[k]}</span>`).join('');
+    for (const el of bay.children) el.classList.toggle('open', prog.installed.includes(el.dataset.part));
+    bayCaption.innerHTML = PARTS.map(p => `<span data-tip="${p.name}" class="${prog.installed.includes(p.id) ? 'done' : ''}" style="--c:${p.color}"><i class="slot"></i></span>`).join('');
+    for (const fig of photos.children) {
       const k = fig.dataset.monster, seen = prog.seen[k];
-      fig.classList.toggle('empty', !seen);
+      fig.classList.toggle('seen', !!seen);
       fig.dataset.tip = seen ? `${MONSTERS[k].name}${seen.defeated ? ` · ✕${seen.defeated}` : ''}` : '?';
-      drawPortrait(fig.querySelector('canvas'), k, seen ? MONSTERS[k].color : '#0e2a3a');
+      fig.querySelector('img').src = seen ? spriteUrl(k) : '';
     }
+    dots.querySelectorAll('i').forEach((d, i) => {
+      d.className = prog.installed.includes(LEVELS[i].part) ? 'done' : LEVELS[i] === currentLevel() ? 'now' : '';
+    });
+    $('#go-out').dataset.tip = currentLevel().name;
   }
 
   // ---------- oxygen refill on entry ----------
@@ -122,25 +126,43 @@ export function createRocket({ ocean, emit }) {
     const from = state.player.o2;
     const dur = 1.2 + (1 - from / PLAYER.maxO2) * 2;
     state.refill = { from, t: 0, dur };
-    refillEl.classList.add('show');
-    emit('refill', dur);
+    if (PLAYER.maxO2 - from > 1) { refillEl.classList.add('show'); emit('refill', dur); }
   }
+
+  // ---------- post-level debrief ----------
+  const debrief = $('#debrief'), debriefRing = $('#debrief-o2');
+  let debriefO2 = null;
+  function showDebrief(level) {
+    const lp = levelProgress(level), gem = GEMS[level.gem];
+    $('#debrief-title').textContent = level.name;
+    $('#debrief-gems').innerHTML = `<span class="gem" style="--c:${gem.color}" data-tip="${gem.name}"></span><b>${lp.gems}</b>`;
+    $('#debrief-monsters').innerHTML = lp.seen.length
+      ? lp.seen.map(k => `<figure data-tip="${MONSTERS[k].name}"><img src="${spriteUrl(k)}" alt="${MONSTERS[k].name}"></figure>`).join('')
+      : '<span class="none">—</span>';
+    debriefO2 = { from: state.refill?.from ?? state.player.o2, t: 0 };
+    debrief.hidden = false;
+    debrief.classList.remove('in'); void debrief.offsetWidth; debrief.classList.add('in');
+  }
+  const closeDebrief = () => { debrief.hidden = true; debriefO2 = null; emit('debrief-closed'); };
+  $('#debrief-close').addEventListener('click', closeDebrief);
 
   // ---------- frame ----------
   let dashT = 0;
-  function update(dt, keys) {
+  function update(dt) {
     const p = state.player;
-    // Panning: keys, edge buttons or a requested turn.
-    let pan = view.panInput;
-    if (keys.has('a') || keys.has('arrowleft')) pan = -1;
-    if (keys.has('d') || keys.has('arrowright')) pan = 1;
-    if (pan) { view.yaw = (view.yaw + pan * 110 * dt + 360) % 360; turnTarget = null; }
-    if (pan || drag || turnTarget !== null) $('#tip').classList.remove('show');
-    else if (turnTarget !== null) {
-      const d = wrap(turnTarget - view.yaw);
-      view.yaw = (view.yaw + d * Math.min(1, dt * 8) + 360) % 360;
-      if (Math.abs(d) < .5) turnTarget = null;
+    if (!drag) {
+      const d = view.target - view.pos;
+      view.pos += Math.abs(d) < .002 ? d : d * Math.min(1, dt * 9);
     }
+    for (let i = 0; i < N; i++) {
+      const d = wrapView(i - view.pos);
+      const el = viewEls[i];
+      const show = Math.abs(d) < 1.05;
+      el.style.visibility = show ? 'visible' : 'hidden';
+      if (show) el.style.transform = `translateX(${d * 100}%)`;
+      el.classList.toggle('facing', Math.abs(d) < .3);
+    }
+    if (drag || Math.abs(view.target - view.pos) > .01) $('#tip').classList.remove('show');
 
     // Heal and refill while sheltered.
     p.hp = Math.min(PLAYER.maxHp, p.hp + 12 * dt);
@@ -153,41 +175,36 @@ export function createRocket({ ocean, emit }) {
       if (k >= 1) { state.refill = null; setTimeout(() => refillEl.classList.remove('show'), 900); }
     } else p.o2 = PLAYER.maxO2;
 
-    // Lay stations out around the viewer.
-    const pxPerDeg = innerWidth / FOV;
-    wall.style.backgroundPositionX = `${-view.yaw * pxPerDeg}px`;
-    for (const s of stations) {
-      const d = wrap(s.angle - view.yaw), w = s.width * pxPerDeg;
-      const show = Math.abs(d) < FOV / 2 + s.width / 2 + 10;
-      s.el.style.display = show ? '' : 'none';
-      if (!show) continue;
-      s.el.style.width = `${w}px`;
-      s.el.style.transform = `translateX(${innerWidth / 2 + d * pxPerDeg - w / 2}px) perspective(1200px) rotateY(${d * .35}deg) scale(${1 - Math.abs(d) / 500})`;
-      s.el.classList.toggle('facing', Math.abs(d) < s.width / 2);
+    if (debriefO2) {
+      debriefO2.t = Math.min(1, debriefO2.t + dt / 1.6);
+      const v = debriefO2.from + (PLAYER.maxO2 - debriefO2.from) * (1 - (1 - debriefO2.t) ** 3);
+      debriefRing.style.setProperty('--v', v / PLAYER.maxO2 * 100);
+      debriefRing.querySelector('b').textContent = Math.round(v);
     }
 
-    // Window: the ocean around the rocket, creatures included.
-    const windowStation = stations[0];
-    if (windowStation.el.style.display !== 'none') {
-      const size = windowStation.el.querySelector('.porthole').clientWidth;
+    // Window: the water around the hull, with this level's creatures drifting past.
+    const win = viewEls[1];
+    if (win.style.visibility !== 'hidden') {
+      const c = wctx.canvas, w = c.clientWidth, h = c.clientHeight;
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      if (wctx.canvas.width !== Math.round(size * dpr)) { wctx.canvas.width = wctx.canvas.height = Math.round(size * dpr); }
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
       wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ocean.render(wctx, { x: ROCKET.x, y: ROCKET.y, w: size, h: size, scale: size / 760 }, { showPlayer: false, vignette: false, showRocket: false });
+      ocean.render(wctx, { x: ROCKET.x, y: ROCKET.y - 40, w, h, scale: h / 520 }, { showPlayer: false, vignette: false, showRocket: false });
     }
 
     dashT -= dt;
     if (dashT <= 0) { dashT = 0.2; renderDashboard(); }
   }
 
-  function enter() {
+  function enter({ cleared = null } = {}) {
     root.hidden = false;
-    view.yaw = 0; turnTarget = null;
+    view.pos = view.target = 0;
     startRefill();
+    ocean.gatherAtWindow();
     renderCollections(); renderDashboard();
-    if (state.player.carrying) setTimeout(() => turnTo(90), 600);   // face the dashboard to install
+    if (cleared) showDebrief(cleared);
   }
-  function leave() { root.hidden = true; refillEl.classList.remove('show'); state.refill = null; }
+  function leave() { root.hidden = true; refillEl.classList.remove('show'); state.refill = null; debrief.hidden = true; debriefO2 = null; }
 
-  return { update, enter, leave, install, view, renderCollections };
+  return { update, enter, leave, view, step, turnTo, renderCollections, get debriefOpen() { return !debrief.hidden; } };
 }

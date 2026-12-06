@@ -1,6 +1,6 @@
 import './style.css';
 import { ROCKET, PLAYER, PARTS, MONSTERS, GEMS } from './data.js';
-import { state, save, resetProgress } from './state.js';
+import { state, save, resetProgress, currentLevel, levelPart } from './state.js';
 import { createOcean } from './ocean.js';
 import { createHud } from './hud.js';
 import { createRocket } from './rocket.js';
@@ -30,7 +30,7 @@ const showStoryBeat = index => {
   if (index === 1) audio.play('hullKnocks', { volume: .75 });
 };
 const closeStory = () => {
-  audio.setLoop('ocean');
+  audio.setLoop(state.view === 'rocket' ? 'rocket' : 'ocean');
   story.classList.add('story--leaving');
   try { sessionStorage.setItem('stillblue-intro-seen', '1'); } catch {}
   setTimeout(() => { story.hidden = true; }, 850);
@@ -79,6 +79,8 @@ function handle(type, data) {
     case 'refill': audio.play('airlock', { volume: .6 }); audio.refillHiss(data); break;
     case 'installed': audio.play('lock'); setTimeout(() => audio.play('repaired'), 450); hud.flash('✦'); break;
     case 'blackout': blackout(); break;
+    case 'go-outside': setView('ocean'); break;
+    case 'debrief-closed': audio.play('confirm', { volume: .4 }); break;
     case 'reset': resetProgress(); location.reload(); break;
   }
 }
@@ -90,14 +92,31 @@ function setView(view) {
   const inside = view === 'rocket';
   $('#tip').classList.remove('show');
   document.body.dataset.view = view;
-  toggle.textContent = inside ? '↗' : '⌂';
-  toggle.setAttribute('aria-label', inside ? 'Leave the rocket' : 'Enter the rocket');
-  toggle.title = toggle.getAttribute('aria-label');
-  if (inside) { rocket.enter(); audio.setLoop('rocket'); }
-  else {
+  syncToggle();
+  if (inside) {
+    // Bringing the level's part home clears the level: install it and show the debrief.
+    const level = currentLevel(), part = levelPart();
+    let cleared = null;
+    if (part && state.player.carrying === part.id) {
+      state.progress.installed.push(part.id);
+      state.player.carrying = null; save();
+      cleared = level;
+      handle('installed');
+      ocean.loadLevel(currentLevel());   // the window now looks out on the next level
+    }
+    rocket.enter({ cleared }); audio.setLoop('rocket');
+  } else {
+    if (ocean.level !== currentLevel()) ocean.loadLevel(currentLevel());
     rocket.leave(); audio.setLoop('ocean'); audio.play('splash', { volume: .5 });
     const p = state.player; p.x = ROCKET.x; p.y = ROCKET.y + ROCKET.hatch - 30; p.vx = p.vy = 0; p.heading = 180;
   }
+}
+
+function syncToggle() {
+  const inside = state.view === 'rocket';
+  toggle.textContent = inside ? '↗' : '⌂';
+  toggle.setAttribute('aria-label', inside ? 'Go outside' : 'Return to the submersible');
+  toggle.title = toggle.getAttribute('aria-label');
 }
 
 function blackout() {
@@ -110,14 +129,14 @@ function blackout() {
   setTimeout(() => { document.body.classList.remove('blackout'); setView('rocket'); }, 900);
 }
 
+// The submersible can be reached from anywhere in a level; it resets oxygen.
 function tryEnter() {
-  if (state.view !== 'ocean') return setView('ocean');
-  if (ocean.nearHatch()) return setView('rocket');
-  handle('denied'); toggle.classList.remove('denied'); void toggle.offsetWidth; toggle.classList.add('denied');
+  if (state.view !== 'ocean') { if (!rocket.debriefOpen) setView('ocean'); return; }
+  setView('rocket');
 }
 
 function interact() {
-  if (state.view === 'rocket') { if (!rocket.install()) setView('ocean'); return; }
+  if (state.view === 'rocket') { if (rocket.debriefOpen) document.querySelector('#debrief-close').click(); else setView('ocean'); return; }
   const result = ocean.interact();
   if (result === 'enter') setView('rocket');
 }
@@ -141,6 +160,10 @@ addEventListener('keydown', e => {
   }
   keys.add(k);
   if (e.repeat) return;
+  if (state.view === 'rocket' && !rocket.debriefOpen) {
+    if (k === 'a' || k === 'arrowleft') return rocket.step(-1);
+    if (k === 'd' || k === 'arrowright') return rocket.step(1);
+  }
   if (k === 'm') { state.mapOpen = !state.mapOpen; if (state.mapOpen) clearAttackInput(); }
   else if (k === 'escape') state.mapOpen = false;
   else if (k === 'e' || k === 'enter') interact();
@@ -179,7 +202,6 @@ attackBtn.addEventListener('pointerdown', e => {
 for (const control of [canvas, attackBtn]) control.addEventListener('lostpointercapture', e => attackingPointers.delete(e.pointerId));
 // Retain keyboard activation of the button without doubling pointer attacks.
 attackBtn.addEventListener('click', e => { if (e.detail === 0 && !state.mapOpen) ocean.attack(); });
-$('#hatch').addEventListener('click', () => setView('ocean'));
 
 // Hover tooltips for anything with data-tip.
 const tip = $('#tip');
@@ -216,14 +238,17 @@ function frame(now) {
   aimAtPointer();
   if (state.view === 'ocean' && !state.mapOpen && (attackingPointers.size || keys.has(' ') || keys.has('j'))) ocean.attack();
   if (state.view === 'ocean') ocean.render(ctx, camera());
-  else rocket.update(dt, keys);
+  else rocket.update(dt);
   hud.update(dt, rocket.view);
-  interactBtn.classList.toggle('ready', state.view === 'rocket' ? !!state.player.carrying : ocean.nearPart() || ocean.nearHatch());
-  toggle.classList.toggle('ready', state.view === 'rocket' || ocean.nearHatch());
+  interactBtn.classList.toggle('ready', state.view === 'ocean' && (ocean.nearPart() || ocean.nearHatch()));
+  toggle.classList.toggle('ready', state.view === 'rocket' ? !rocket.debriefOpen : ocean.nearHatch() || !!state.player.carrying || state.player.o2 < 25);
 }
 
-document.body.dataset.view = 'ocean';
-audio.setLoop('ocean');
+// The game opens aboard the submersible.
+document.body.dataset.view = 'rocket';
+syncToggle();
+rocket.enter();
+audio.setLoop('rocket');
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
