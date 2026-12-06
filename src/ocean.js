@@ -10,6 +10,7 @@ const randInt = ([a, b]) => Math.round(rand(a, b));
 const angleTo = (dx, dy) => Math.atan2(dx, -dy) * 180 / Math.PI;        // 0 = north, clockwise
 const angleDiff = (a, b) => ((a - b + 540) % 360) - 180;
 const SEE_RANGE = 380;
+const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createOcean(emit) {
   // Each level builds its own seabed: rocks, kelp, gems and creatures.
@@ -29,18 +30,11 @@ export function createOcean(emit) {
     }
     for (let i = 0; i < 200; i++) kelp.push({ x: r() * WORLD.w, y: r() * WORLD.h, h: 20 + r() * 40, phase: r() * TAU });
 
-    const g = GEMS[def.gem];
-    for (let i = 0; i < g.count; i++) {
-      let p; do { p = pointAround(r, 260, 1900); } while (rocks.some(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 20));
-      const id = `${def.gem}-${i}`;
-      gems.push({ id, type: def.gem, x: p.x, y: p.y, dropped: false, taken: state.progress.collected.includes(id) });
-    }
-    for (const type of def.monsters) {
-      const mdef = MONSTERS[type];
-      for (let i = 0; i < mdef.count; i++) {
-        const p = pointAround(r, 420, 1900);
-        monsters.push({ type, def: mdef, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: mdef.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, facing: 0, dirX: 1, wasClose: false });
-      }
+  const monsters = [];
+  for (const [type, def] of Object.entries(MONSTERS)) {
+    for (let i = 0; i < def.count; i++) {
+      const p = pointInZone(r, def.zone);
+      monsters.push({ type, def, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: def.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, hurtT: 0, facing: 0, faceLeft: false, lift: 0, aim: 0, side: r() < .5 ? 1 : -1, seed: r() * 10, wasClose: false });
     }
     floaters.length = 0;
   }
@@ -127,12 +121,13 @@ export function createOcean(emit) {
     for (const m of monsters) {
       if (m.mode === 'gone') continue;
       const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
-      if (d > PLAYER.attack.range + m.def.size) continue;
+      if (m.lift > .35 || d > PLAYER.attack.range + m.def.size) continue;   // airborne creatures can't be hit
       if (Math.abs(angleDiff(angleTo(dx, dy), p.heading)) > PLAYER.attack.arc) continue;
       const crit = Math.random() < PLAYER.attack.crit;
       const dmg = Math.round(randInt(PLAYER.attack.dmg) * (crit ? 1.8 : 1));
-      m.hp -= dmg; m.flash = 0.15; hit = true;
-      m.x += dx / (d || 1) * 30; m.y += dy / (d || 1) * 30;
+      m.hp -= dmg; m.flash = 0.15; m.hurtT = 0.3; hit = true;
+      emit('monster-hurt', m.type);
+      if (m.mode !== 'act') { m.x += dx / (d || 1) * 30; m.y += dy / (d || 1) * 30; }
       addFloater(m.x, m.y - m.def.size - 8, crit ? `${dmg}!` : `${dmg}`, crit ? '#ffe27a' : '#ffffff', crit);
       if (m.mode === 'wander') m.mode = 'chase';
       if (m.hp <= 0) defeat(m);
@@ -152,19 +147,124 @@ export function createOcean(emit) {
     save();
   }
 
+  // ---------- creature attacks ----------
+  // Hazards are things an attack leaves in the water: rings (shockwaves / landing splashes),
+  // bolts (projectiles) and beams. Each hurts the player at most once.
+  const hazards = [];
+  const hazard = h => hazards.push({ t: 0, hit: false, ...h });
+  const bolt = (m, a, speed, r, dmg, color) => hazard({ kind: 'bolt', x: m.x, y: m.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r, dmg, color, dur: 2.2 });
+  const sfx = m => emit('monster-attack', m.type);
+  const aimAt = (m, p) => { m.aim = Math.atan2(p.y - m.y, p.x - m.x); };
+
+  // Per-style behaviour. begin() picks the move and returns its windup; windup() runs each
+  // frame of the tell (k: 0..1); fire() starts the attack and returns how long it acts;
+  // act() runs while it acts; end() may return the next mode ('flee' or 'recover').
+  const ATTACKS = {
+    bounce: {   // Buttonback: hop up and land on the spot the player was standing
+      begin(m, p) { m.aimX = p.x; m.aimY = p.y; return m.def.windup; },
+      windup(m, p, k) { if (k < .7) { m.aimX = p.x; m.aimY = p.y; } },
+      fire(m) { m.fromX = m.x; m.fromY = m.y; return .6; },
+      act(m, p, k) { m.x = lerp(m.fromX, m.aimX, k); m.y = lerp(m.fromY, m.aimY, k); m.lift = Math.sin(Math.PI * k); },
+      end(m) { m.lift = 0; sfx(m); hazard({ kind: 'ring', x: m.x, y: m.y, r0: 12, r1: m.def.splash, band: 999, dur: .22, dmg: m.def.dmg, color: '#9ff3e0' }); },
+    },
+    nip: {      // Shellskip: two quick pinches, then scuttle away
+      begin(m) { m.n = 2; return m.def.windup; },
+      fire() { return .34; },
+      act(m, p, k, dist) {
+        if ((m.n === 2) || (m.n === 1 && k >= .5)) {
+          m.n--; sfx(m);
+          const d = dist || 1; m.x += (p.x - m.x) / d * 10; m.y += (p.y - m.y) / d * 10;
+          if (dist < (m.def.range + PLAYER.radius) * 1.5) hurtPlayer(randInt(m.def.dmg), m);
+        }
+      },
+      end() { return 'flee'; },
+    },
+    shatter: {  // Glasswalker: shockwave slam up close, fan of glass shards at range
+      begin(m, p, dist) { m.move = dist < 120 ? 'slam' : 'shards'; aimAt(m, p); return m.move === 'slam' ? .7 : .5; },
+      windup(m, p, k) { if (k < .8) aimAt(m, p); },
+      fire(m) {
+        sfx(m);
+        if (m.move === 'slam') hazard({ kind: 'ring', x: m.x, y: m.y, r0: 20, r1: 175, band: 36, dur: .5, dmg: m.def.dmg, color: '#d9fbff' });
+        else for (const off of [-.3, 0, .3]) bolt(m, m.aim + off, 340, 9, m.def.projectileDmg, '#d9fbff');
+        return .25;
+      },
+    },
+    chorus: {   // Choir Eel: hold still and sing a beam down a line
+      begin(m, p) { aimAt(m, p); return m.def.windup; },
+      windup(m, p, k) { if (k < .65) aimAt(m, p); },
+      fire(m) { sfx(m); hazard({ kind: 'beam', x: m.x, y: m.y, a: m.aim, len: 460, w: 30, dur: .35, dmg: m.def.dmg, color: '#ffe08a' }); return .35; },
+    },
+    lunge: {    // Lantern Maw: glow, then a long straight lunge with a heavy bite
+      begin(m, p) { aimAt(m, p); return m.def.windup; },
+      windup(m, p, k) { if (k < .7) aimAt(m, p); },
+      fire(m) { sfx(m); m.bit = false; return .42; },
+      act(m, p, k, dist, dt) {
+        m.x += Math.cos(m.aim) * 680 * dt; m.y += Math.sin(m.aim) * 680 * dt;
+        collide(m, m.def.size * .8);
+        if (!m.bit && Math.hypot(p.x - m.x, p.y - m.y) < m.def.size + PLAYER.radius + 8) { m.bit = true; hurtPlayer(randInt(m.def.dmg), m); }
+      },
+    },
+    echo: {     // The Listener: two rings of echoes, or draw the player in for a close pulse
+      begin(m, p, dist) {
+        m.move = m.last === 'burst' || (dist < 170 && m.last !== 'pull') ? 'pull' : 'burst';
+        m.last = m.move;
+        return m.move === 'burst' ? 1.0 : .6;
+      },
+      fire(m, p) {
+        sfx(m); aimAt(m, p);
+        if (m.move === 'burst') { for (let i = 0; i < 12; i++) bolt(m, m.aim + i * TAU / 12, 170, 11, m.def.projectileDmg, '#b9a6ff'); return .45; }
+        return 1.2;
+      },
+      act(m, p, k, dist, dt) {
+        if (m.move !== 'pull' || dist < m.def.size + 30) return;
+        p.vx -= (p.x - m.x) / dist * 820 * dt; p.vy -= (p.y - m.y) / dist * 820 * dt;
+      },
+      end(m) {
+        if (m.move === 'burst') for (let i = 0; i < 12; i++) bolt(m, m.aim + (i + .5) * TAU / 12, 150, 11, m.def.projectileDmg, '#b9a6ff');
+        else { sfx(m); hazard({ kind: 'ring', x: m.x, y: m.y, r0: 20, r1: 150, band: 46, dur: .4, dmg: m.def.dmg, color: '#b9a6ff' }); }
+      },
+    },
+  };
+
+  function updateHazards(dt) {
+    const p = player(), live = inOcean() && p.hp > 0;
+    for (const h of hazards) {
+      h.t += dt;
+      const k = Math.min(1, h.t / h.dur);
+      if (h.kind === 'bolt') {
+        h.x += h.vx * dt; h.y += h.vy * dt;
+        if (rocks.some(r => Math.hypot(h.x - r.x, h.y - r.y) < r.r)) h.t = h.dur;
+        if (live && !h.hit && Math.hypot(p.x - h.x, p.y - h.y) < h.r + PLAYER.radius) { h.hit = true; h.t = h.dur; hurtPlayer(randInt(h.dmg), h); }
+      } else if (h.kind === 'ring') {
+        h.r = lerp(h.r0, h.r1, k);
+        const d = Math.hypot(p.x - h.x, p.y - h.y);
+        if (live && !h.hit && d < h.r + PLAYER.radius && d > h.r - h.band) { h.hit = true; hurtPlayer(randInt(h.dmg), h); }
+      } else if (h.kind === 'beam') {
+        const ux = Math.cos(h.a), uy = Math.sin(h.a), rx = p.x - h.x, ry = p.y - h.y, along = rx * ux + ry * uy;
+        if (live && !h.hit && along > 0 && along < h.len && Math.abs(rx * uy - ry * ux) < h.w / 2 + PLAYER.radius) { h.hit = true; hurtPlayer(randInt(h.dmg), h); }
+      }
+    }
+    for (let i = hazards.length - 1; i >= 0; i--) if (hazards[i].t >= hazards[i].dur) hazards.splice(i, 1);
+  }
+
   function updateMonsters(dt) {
     const p = player(), targetable = inOcean() && p.hp > 0;
     rocketThreat = false;
     for (const m of monsters) {
-      const def = m.def;
-      m.flash = Math.max(0, m.flash - dt);
+      const def = m.def, A = ATTACKS[def.style];
+      m.flash = Math.max(0, m.flash - dt); m.hurtT = Math.max(0, m.hurtT - dt);
       if (m.mode === 'gone') {
         m.t -= dt;
-        if (m.t <= 0) Object.assign(m, { mode: 'wander', hp: def.hp, x: m.homeX, y: m.homeY, tx: m.homeX, ty: m.homeY });
+        if (m.t <= 0) Object.assign(m, { mode: 'wander', hp: def.hp, x: m.homeX, y: m.homeY, tx: m.homeX, ty: m.homeY, lift: 0 });
         continue;
       }
       const dx = p.x - m.x, dy = p.y - m.y, dist = Math.hypot(dx, dy);
       const rocketDist = Math.hypot(ROCKET.x - m.x, ROCKET.y - m.y);
+      // Attacks aimed at the player end when they reach the rocket interior.
+      if (!inOcean() && (m.mode === 'windup' || m.mode === 'act')) {
+        m.mode = 'wander';
+        m.lift = 0;
+      }
       const close = targetable && dist < SEE_RANGE;
       const lp = levelProgress(level);
       if (close && !lp.seen.includes(m.type)) {
@@ -192,15 +292,35 @@ export function createOcean(emit) {
           else if (!inOcean() && rocketDist < ROCKET.r + def.size + 55) { m.mode = 'attackRocket'; m.t = 0; }
           break;
         case 'chase':
-          speed = def.speed; gx = p.x; gy = p.y;
+        case 'recover': {
+          const chasing = m.mode === 'chase';
+          speed = def.speed * (chasing ? 1 : .35); gx = p.x; gy = p.y;
+          const nx = dx / dist, ny = dy / dist;
+          if (def.keep) {         // ranged creatures hold a distance and circle
+            const k = dist > def.keep + 40 ? 1 : dist < def.keep - 40 ? -1 : 0;
+            gx = m.x + nx * k * 100 - ny * m.side * 70; gy = m.y + ny * k * 100 + nx * m.side * 70;
+          } else if (def.style === 'nip') {   // skittering zig-zag approach
+            const w = Math.sin(state.time * 8 + m.seed) * 90;
+            gx -= ny * w; gy += nx * w;
+          }
+          if (!chasing) { m.t -= dt; if (m.t <= 0) m.mode = targetable ? 'chase' : 'wander'; break; }
           if (!targetable || dist > def.aggro * 1.8 || leash) { m.mode = 'wander'; m.tx = m.homeX; m.ty = m.homeY; }
-          else if (dist < def.reach + PLAYER.radius) { m.mode = 'windup'; m.t = def.windup; }
+          else if (dist < def.range + PLAYER.radius) { m.mode = 'windup'; m.t = m.wind = A.begin(m, p, dist); }
           break;
+        }
         case 'windup':
           m.t -= dt;
+          A.windup?.(m, p, 1 - m.t / m.wind);
+          m.faceLeft = dx < 0;
+          if (m.t <= 0) { m.mode = 'act'; m.t = m.act = A.fire(m, p, dist); }
+          break;
+        case 'act':
+          m.t -= dt;
+          A.act?.(m, p, Math.min(1, 1 - m.t / m.act), dist, dt);
           if (m.t <= 0) {
-            if (targetable && dist < (def.reach + PLAYER.radius) * 1.35) { hurtPlayer(randInt(def.dmg), m); m.x += dx / (dist || 1) * 18; m.y += dy / (dist || 1) * 18; }
-            m.mode = def.flee ? 'flee' : 'recover'; m.t = def.flee || def.cooldown;
+            const next = A.end?.(m, p, dist);
+            m.mode = next === 'flee' ? 'flee' : 'recover'; m.t = next === 'flee' ? def.flee : def.cooldown;
+            collide(m, def.size * .8);
           }
           break;
         case 'flee':
@@ -227,7 +347,7 @@ export function createOcean(emit) {
           const step = Math.min(d, speed * dt);
           m.x += vx / d * step; m.y += vy / d * step;
           m.facing = angleTo(vx, vy);
-          if (Math.abs(vx) > d * .2) m.dirX = Math.sign(vx);
+          if (Math.abs(vx) > d * .2) m.faceLeft = vx < 0;
         }
         collide(m, def.size * 0.8);
       }
@@ -266,6 +386,7 @@ export function createOcean(emit) {
       if (exploreT <= 0) { exploreT = 0.25; if (markExplored(player().x, player().y, 320)) save(); }
     }
     updateMonsters(dt);
+    updateHazards(dt);
     for (const f of floaters) { f.t += dt; f.y -= dt * 34; }
     while (floaters.length && floaters[0].t > 1) floaters.shift();
   }
@@ -341,25 +462,72 @@ export function createOcean(emit) {
       if (!drawImage(ctx, g.type, sx(g.x), sy(g.y), 20 * scale)) diamond(ctx, sx(g.x), sy(g.y + Math.sin(t * 3 + g.x) * 2), 7 * scale, GEMS[g.type].color, 0);
     }
 
+    // Attack tells and hazards (under the creatures)
+    for (const m of monsters) {
+      if (m.mode !== 'windup' || !visible(m.x, m.y, 500)) continue;
+      const k = 1 - m.t / m.wind, pulse = 0.35 + 0.5 * Math.sin(t * 30) ** 2, mx = sx(m.x), my = sy(m.y);
+      ctx.strokeStyle = `rgba(255,110,90,${pulse})`; ctx.fillStyle = `rgba(255,110,90,${0.12 + k * 0.18})`; ctx.lineWidth = 3;
+      switch (m.def.style) {
+        case 'bounce':      // landing spot
+          ctx.beginPath(); ctx.arc(sx(m.aimX), sy(m.aimY), m.def.splash * scale * (0.4 + 0.6 * k), 0, TAU); ctx.fill(); ctx.stroke(); break;
+        case 'chorus': case 'lunge': {   // line it will travel
+          const len = (m.def.style === 'chorus' ? 460 : 300) * scale, w = (m.def.style === 'chorus' ? 30 : m.def.size * 1.4) * scale;
+          ctx.save(); ctx.translate(mx, my); ctx.rotate(m.aim);
+          ctx.fillRect(0, -w / 2 * k, len, w * k); ctx.setLineDash([10, 8]); ctx.strokeRect(0, -w / 2, len, w); ctx.setLineDash([]);
+          ctx.restore(); break;
+        }
+        case 'shatter':
+          if (m.move === 'slam') { ctx.beginPath(); ctx.arc(mx, my, 175 * scale * k, 0, TAU); ctx.stroke(); }
+          else for (const off of [-.3, 0, .3]) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(m.aim + off) * 120 * scale, my + Math.sin(m.aim + off) * 120 * scale); ctx.stroke(); }
+          break;
+        case 'echo':
+          ctx.beginPath(); ctx.arc(mx, my, (m.def.size + (m.move === 'pull' ? 150 : 60) * (1 - k)) * scale, 0, TAU); ctx.stroke(); break;
+        default:
+          ctx.beginPath(); ctx.arc(mx, my, (m.def.range + 10) * scale, 0, TAU); ctx.stroke();
+      }
+    }
+    for (const h of hazards) {
+      const k = Math.min(1, h.t / h.dur), hx = sx(h.x), hy = sy(h.y);
+      ctx.globalAlpha = 1 - k * .7; ctx.strokeStyle = ctx.fillStyle = h.color;
+      if (h.kind === 'bolt') { ctx.beginPath(); ctx.arc(hx, hy, h.r * scale, 0, TAU); ctx.fill(); ctx.globalAlpha *= .3; ctx.beginPath(); ctx.arc(hx - h.vx * .04 * scale, hy - h.vy * .04 * scale, h.r * .8 * scale, 0, TAU); ctx.fill(); }
+      else if (h.kind === 'ring') {
+        if (h.band > h.r1) { ctx.globalAlpha = .35 * (1 - k); ctx.beginPath(); ctx.arc(hx, hy, h.r * scale, 0, TAU); ctx.fill(); ctx.globalAlpha = 1 - k; }
+        ctx.lineWidth = Math.min(h.band, 30) * scale * (1 - k * .6); ctx.beginPath(); ctx.arc(hx, hy, h.r * scale, 0, TAU); ctx.stroke();
+      } else if (h.kind === 'beam') {
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate(h.a);
+        ctx.fillRect(0, -h.w / 2 * scale * (1 - k * .5), h.len * scale, h.w * scale * (1 - k * .5));
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -h.w / 6 * scale, h.len * scale, h.w / 3 * scale); ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+
     // Monsters
     for (const m of monsters) {
-      if (m.mode === 'gone' || !visible(m.x, m.y, m.def.size + 30)) continue;
-      const mx = sx(m.x), my = sy(m.y), size = m.def.size * scale;
-      if (m.mode === 'windup') {   // telegraph the strike
-        ctx.strokeStyle = `rgba(255,110,90,${0.4 + 0.5 * Math.sin(t * 30) ** 2})`; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(mx, my, (m.def.reach + 6) * scale, 0, TAU); ctx.stroke();
+      if (m.mode === 'gone' || !visible(m.x, m.y, m.def.size * 2 + 30)) continue;
+      const size = m.def.size * scale, lift = m.lift || 0;
+      let mx = sx(m.x), my = sy(m.y);
+      if (m.mode === 'windup') mx += Math.sin(t * 55) * 2.5 * scale * (1 - m.t / m.wind);   // tremble before striking
+      const bob = Math.sin(t * 2.4 + m.seed) * 3 * scale;
+      // Shadow on the sea floor (stays put while the creature is in the air)
+      ctx.fillStyle = 'rgba(2,10,20,.35)'; ctx.beginPath(); ctx.ellipse(mx, my + size * .9, size * (1 - lift * .4), size * .32 * (1 - lift * .4), 0, 0, TAU); ctx.fill();
+      const drawY = my - lift * 70 * scale + bob, drawSize = size * 2.7 * (1 + lift * .3);
+      if (m.def.style === 'lunge' && m.mode === 'windup') {    // lantern swells before the lunge
+        const k = 1 - m.t / m.wind, g = ctx.createRadialGradient(mx, drawY, 0, mx, drawY, size * 2.2);
+        g.addColorStop(0, `rgba(140,240,255,${.45 * k})`); g.addColorStop(1, 'rgba(140,240,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, drawY, size * 2.2, 0, TAU); ctx.fill();
       }
-      if (!drawSprite(ctx, m.type, mx, my, size * 3.2, { flip: m.dirX > 0, hurt: m.flash > 0 || m.mode === 'windup' && Math.sin(t * 30) > 0.6 })) {
-        ctx.save(); ctx.translate(mx, my); ctx.rotate(m.facing * Math.PI / 180);
+      const key = m.hurtT > 0 ? `${m.type}_hurt` : m.type;
+      if (!drawSprite(ctx, key, mx, drawY, drawSize, { flip: m.faceLeft })) {
+        ctx.save(); ctx.translate(mx, drawY);
         ctx.fillStyle = m.flash > 0 ? '#ffffff' : m.def.color;
         ctx.beginPath(); ctx.ellipse(0, 0, size * .8, size, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#071b2b'; ctx.beginPath(); ctx.arc(-size * .3, -size * .55, size * .14, 0, TAU); ctx.arc(size * .3, -size * .55, size * .14, 0, TAU); ctx.fill();
-        if (m.type === 'lantern_maw') { ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, -size * 1.5, size * .25, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#071b2b'; ctx.beginPath(); ctx.arc(-size * .3, -size * .35, size * .14, 0, TAU); ctx.arc(size * .3, -size * .35, size * .14, 0, TAU); ctx.fill();
         ctx.restore();
       }
       if (m.hp < m.def.hp) {
-        ctx.fillStyle = '#00000088'; ctx.fillRect(mx - size, my - size - 14, size * 2, 4);
-        ctx.fillStyle = '#ff8a7a'; ctx.fillRect(mx - size, my - size - 14, size * 2 * Math.max(0, m.hp / m.def.hp), 4);
+        const top = drawY - drawSize / 2 - 10;
+        ctx.fillStyle = '#00000088'; ctx.fillRect(mx - size, top, size * 2, 4);
+        ctx.fillStyle = '#ff8a7a'; ctx.fillRect(mx - size, top, size * 2 * Math.max(0, m.hp / m.def.hp), 4);
       }
     }
 

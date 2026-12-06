@@ -1,5 +1,7 @@
 ﻿# Stillblue
 
+![Stillblue logo](public/art/stillblue-logo.png)
+
 A small single-player 2D browser game about crash-landing, exploring a planet, building a base, and repairing a rocket.
 
 ## Playable prototype (2D)
