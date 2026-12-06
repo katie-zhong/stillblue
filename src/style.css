@@ -19,6 +19,8 @@ button.denied { animation: nudge .35s; }
 .bar div { width: 150px; height: 7px; border-radius: 9px; background: #b9e6e226; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .15s linear; }
 #hp i { background: #f0d98b; }
+#rocket-hp i { background: #f0a16f; }
+#rocket-hp.low i { background: #fa957c; }
 .bar.low i { background: #fa957c; animation: pulse .7s infinite alternate; }
 @keyframes pulse { to { opacity: .45 } }
 #carry { display: none; font-size: 20px; margin-left: 28px; animation: pulse 1s infinite alternate; }
@@ -118,9 +120,40 @@ figure:hover b { opacity: 1; }
 #refill b { font-size: 26px; color: var(--accent); min-width: 64px; }
 #refill span { opacity: .7; }
 
+/* First-open story */
+.story { position: absolute; inset: 0; z-index: 40; display: grid; align-items: end; padding: clamp(28px, 7vw, 108px); overflow: hidden; background: linear-gradient(180deg, #03111c25, #04192766 40%, #04131ff2), radial-gradient(ellipse at 53% 43%, #24788144, #0a2639bb 76%); backdrop-filter: blur(3px); transition: opacity .85s ease, transform .85s cubic-bezier(.2,.75,.2,1); }
+.story[hidden] { display: none !important; }
+.story--leaving { opacity: 0; transform: scale(1.035); pointer-events: none; }
+.story::before { content: ''; position: absolute; inset: -30%; pointer-events: none; opacity: .2; background: repeating-linear-gradient(0deg, #d0fff108 0 1px, transparent 1px 4px); animation: story-drift 15s linear infinite; }
+.story__content { position: relative; width: min(680px, 100%); margin: 0 auto 2vh; text-shadow: 0 2px 20px #00131c; }
+.story--changing .story__content { animation: story-reveal .8s both; }
+.story__eyebrow { display: flex; align-items: center; gap: 10px; color: #a8d9ceaa; font-size: 10px; letter-spacing: .42em; }
+.story__eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: #91f6db; box-shadow: 0 0 14px #91f6db; animation: story-beacon 2.5s ease-in-out infinite; }
+.story h1 { margin: 30px 0 14px; color: #e1f3e9; font: 400 clamp(38px, 7vw, 78px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+.story p { max-width: 490px; min-height: 3.4em; margin: 0; color: #c2d8d5d9; font: clamp(17px, 2.3vw, 21px)/1.6 Georgia, serif; }
+.story__bottom { display: flex; align-items: center; gap: 24px; margin-top: 38px; }
+.story .story__continue { position: static; display: flex; width: auto; height: 48px; min-width: 164px; align-items: center; justify-content: space-between; gap: 24px; padding: 0 16px; border: 0; border-radius: 3px; background: #bce8d9; color: #0a2b36; font: 12px 'DM Mono', monospace; letter-spacing: .04em; }
+.story .story__continue:hover { background: #e0fff0; transform: translateY(-2px); }
+.story__continue b { font-size: 19px; font-weight: 400; }
+.story .story__skip { position: static; width: auto; height: auto; padding: 8px 0; border: 0; border-radius: 0; background: transparent; color: #c2d8d599; font: 10px 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase; }
+.story .story__skip:hover { transform: none; background: transparent; color: #e1f3e9; }
+.story__progress { display: flex; gap: 7px; margin-left: auto; }
+.story__progress i { width: 4px; height: 4px; border: 1px solid #b6d8d077; border-radius: 50%; transition: background .3s, transform .3s; }
+.story__progress i.active { transform: scale(1.5); border-color: #b8ffe5; background: #b8ffe5; }
+@keyframes story-reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes story-drift { to { transform: translate3d(3%, 2%, 0); } }
+@keyframes story-beacon { 50% { opacity: .38; box-shadow: 0 0 5px #91f6db; } }
+
 @media (max-width: 700px) {
   #compass { top: 70px; width: 240px; }
   #minimap { width: 110px; height: 110px; }
   #view-toggle { top: 142px; }
   .ring { width: 80px; height: 80px; }
+  .story { padding: 32px 25px 40px; }
+  .story__content { margin-bottom: 2vh; }
+  .story h1 { margin-top: 24px; }
+  .story__bottom { gap: 16px; margin-top: 28px; }
+  .story .story__continue { min-width: 145px; }
 }
+
+@media (prefers-reduced-motion: reduce) { .story, .story::before, .story__content, .story__eyebrow span { animation: none; transition: none; } }

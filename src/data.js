@@ -1,7 +1,7 @@
 // Static world definitions. Names follow the lore and are provisional.
 
 export const WORLD = { w: 4000, h: 4000 };
-export const ROCKET = { x: 2000, y: 2000, r: 64, hatch: 140 };
+export const ROCKET = { x: 2000, y: 2000, r: 64, hatch: 140, maxIntegrity: 100 };
 
 // Concentric depth bands around the crash site, from the rocket outward.
 export const ZONES = [

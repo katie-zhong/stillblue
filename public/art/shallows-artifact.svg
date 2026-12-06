@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100.976" height="111.951" viewBox="0 0 100.976 111.951" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Artifact">
+<path id="Vector" d="M50.4878 111.951C78.3714 111.951 100.976 86.8901 100.976 55.9756C100.976 25.0611 78.3714 0 50.4878 0C22.6042 0 0 25.0611 0 55.9756C0 86.8901 22.6042 111.951 50.4878 111.951Z" fill="url(#paint0_radial_0_856)"/>
+<path id="Vector_2" d="M41.7073 63.6585L49.3902 31.8293L60.3658 53.7805L55.9756 72.439L41.7073 63.6585Z" fill="#EE9313"/>
+<path id="Vector_3" d="M41.7073 63.6585L49.3902 31.8293L50.4878 57.0732L55.9756 72.439L41.7073 63.6585Z" fill="#FFE47E"/>
+<path id="Vector_4" d="M49.3902 31.8293L60.3658 53.7805L50.4878 57.0732L49.3902 31.8293Z" fill="#FFF3AC"/>
+<path id="Vector_5" d="M50.4877 57.0732L60.3658 53.7805L55.9755 72.439L53.7804 63.6585L50.4877 57.0732Z" fill="#CF7213"/>
+<path id="Vector_6" d="M36.2194 39.5122L32.9268 36.2195M69.1463 63.6585L73.5365 65.8537" stroke-width="1.5" stroke-linecap="round" stroke="#F9DC87"/>
+<path id="Vector_7" d="M61.4634 25.7927C62.3726 25.7927 63.1097 25.0556 63.1097 24.1463C63.1097 23.2371 62.3726 22.5 61.4634 22.5C60.5541 22.5 59.817 23.2371 59.817 24.1463C59.817 25.0556 60.5541 25.7927 61.4634 25.7927Z" fill="#FFE78E"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_856" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(50.4878 55.9756) scale(50.4878 55.9756)">
+<stop stop-color="#FFE984" stop-opacity="0.55"/>
+<stop offset="0.4" stop-color="#FFD44E" stop-opacity="0.16"/>
+<stop offset="1" stop-color="#FFD44E" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="144.878" height="158.049" viewBox="0 0 144.878 158.049" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Beacon">
+<path id="Vector" d="M72.439 158.049C112.446 158.049 144.878 122.668 144.878 79.0244C144.878 35.3804 112.446 0 72.439 0C32.4321 0 0 35.3804 0 79.0244C0 122.668 32.4321 158.049 72.439 158.049Z" fill="url(#paint0_radial_0_428)"/>
+<path id="Vector_2" d="M62.561 94.3903L63.6585 72.4391L68.0488 66.9513H76.8293L81.2195 73.5367L82.3171 94.3903H62.561Z" fill="#2C402C"/>
+<path id="Vector_3" d="M65.8536 72.4391H79.0243L76.8292 68.0488H68.0487L65.8536 72.4391ZM64.756 91.0976H80.1219V94.3903H64.756V91.0976Z" fill="#C79838"/>
+<path id="Vector_4" d="M68.0488 74.6342H76.8293V88.9025H68.0488V74.6342Z" fill="#FCD467"/>
+<path id="Vector_5" d="M70.2439 75.7318H73.5366V87.805H70.2439V75.7318Z" fill="#FFF198"/>
+<path id="Vector_6" d="M63.6585 98.7805H80.1219L86.7073 102.073H57.0731L63.6585 98.7805Z" fill="#A69E4F"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_428" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(72.439 79.0244) scale(72.439 79.0244)">
+<stop stop-color="#F5D66C" stop-opacity="0.5"/>
+<stop offset="0.4" stop-color="#D5C658" stop-opacity="0.19"/>
+<stop offset="1" stop-color="#BDC762" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
