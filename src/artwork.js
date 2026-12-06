@@ -1,5 +1,5 @@
 // Locally downloaded vector layers from the Stillblue Mockups v4 Figma scenes.
-const sceneSpecs = {
+export const sceneSpecs = {
   shallows: {
     fallback: '#062b3a',
     layers: [

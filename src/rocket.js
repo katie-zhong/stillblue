@@ -11,12 +11,12 @@ const bearing = (dx, dy) => (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
 export function createRocket({ ocean, emit }) {
   const root = $('#rocket'), wall = $('#pano');
   const stations = STATIONS.map(s => ({ ...s, el: root.querySelector(`[data-station="${s.id}"]`) }));
-  const view = { yaw: 0, panInput: 0 };
+  const view = { yaw: 0, panInput: 0, locked: false };
   const wctx = $('#window-view').getContext('2d');
 
   // ---------- panning ----------
   let drag = null;
-  root.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, yaw: view.yaw, moved: 0 }; root.setPointerCapture(e.pointerId); root.classList.add('grabbing'); });
+  root.addEventListener('pointerdown', e => { if (view.locked || e.target.closest('button')) return; drag = { x: e.clientX, yaw: view.yaw, moved: 0 }; root.setPointerCapture(e.pointerId); root.classList.add('grabbing'); });
   root.addEventListener('pointermove', e => { if (!drag) return; drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x)); view.yaw = (drag.yaw - (e.clientX - drag.x) * FOV / innerWidth + 360) % 360; });
   const endDrag = e => {
     // A click without dragging turns to face the station under the pointer.
@@ -27,7 +27,7 @@ export function createRocket({ ocean, emit }) {
     drag = null; root.classList.remove('grabbing');
   };
   root.addEventListener('pointerup', endDrag); root.addEventListener('pointercancel', endDrag);
-  root.addEventListener('wheel', e => { view.yaw = (view.yaw + (e.deltaX || e.deltaY) * .15 + 360) % 360; }, { passive: true });
+  root.addEventListener('wheel', e => { if (view.locked) return; view.yaw = (view.yaw + (e.deltaX || e.deltaY) * .15 + 360) % 360; }, { passive: true });
   for (const [sel, dir] of [['#pan-left', -1], ['#pan-right', 1]]) {
     const b = $(sel);
     b.addEventListener('pointerdown', () => { view.panInput = dir; });
@@ -131,12 +131,12 @@ export function createRocket({ ocean, emit }) {
   function update(dt, keys) {
     const p = state.player;
     // Panning: keys, edge buttons or a requested turn.
-    let pan = view.panInput;
-    if (keys.has('a') || keys.has('arrowleft')) pan = -1;
-    if (keys.has('d') || keys.has('arrowright')) pan = 1;
+    let pan = view.locked ? 0 : view.panInput;
+    if (!view.locked && (keys.has('a') || keys.has('arrowleft'))) pan = -1;
+    if (!view.locked && (keys.has('d') || keys.has('arrowright'))) pan = 1;
     if (pan) { view.yaw = (view.yaw + pan * 110 * dt + 360) % 360; turnTarget = null; }
     if (pan || drag || turnTarget !== null) $('#tip').classList.remove('show');
-    else if (turnTarget !== null) {
+    if (turnTarget !== null) {
       const d = wrap(turnTarget - view.yaw);
       view.yaw = (view.yaw + d * Math.min(1, dt * 8) + 360) % 360;
       if (Math.abs(d) < .5) turnTarget = null;
@@ -189,5 +189,5 @@ export function createRocket({ ocean, emit }) {
   }
   function leave() { root.hidden = true; refillEl.classList.remove('show'); state.refill = null; }
 
-  return { update, enter, leave, install, view, renderCollections };
+  return { update, enter, leave, install, view, renderCollections, turnTo };
 }

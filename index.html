@@ -70,15 +70,24 @@
       </div>
       <div id="tip" role="tooltip"></div>
       <div id="shade"></div>
-      <section id="story" class="story" hidden aria-modal="true" role="dialog" aria-labelledby="story-title">
-        <div class="story__content">
-          <div class="story__eyebrow"><span></span> STILLBLUE</div>
-          <h1 id="story-title"></h1>
-          <p id="story-copy"></p>
-          <div class="story__bottom">
-            <button id="story-continue" class="story__continue"><span>Continue</span><b aria-hidden="true">↗</b></button>
-            <button id="story-skip" class="story__skip">Skip story</button>
-            <div class="story__progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <section id="story" class="story" hidden aria-modal="true" role="dialog" aria-label="Intro">
+        <div class="story__stage" aria-hidden="true"></div>
+        <div class="story__line" aria-live="polite"></div>
+        <div class="story__nav">
+          <div class="dots" aria-hidden="true"></div>
+          <button class="nav-btn" data-act="next" aria-label="Next" title="Next">›</button>
+          <button class="nav-btn ghost" data-act="skip" aria-label="Skip intro" title="Skip">»</button>
+        </div>
+      </section>
+      <section id="tour" hidden aria-label="Dashboard guide">
+        <div class="tour__hole"></div>
+        <div class="tour__tip" role="dialog" aria-live="polite">
+          <div class="tour__icon" aria-hidden="true"></div>
+          <p class="tour__text"></p>
+          <div class="tour__nav">
+            <div class="dots" aria-hidden="true"></div>
+            <button class="nav-btn" data-act="next" aria-label="Next" title="Next">›</button>
+            <button class="nav-btn ghost" data-act="skip" aria-label="Skip guide" title="Skip">»</button>
           </div>
         </div>
       </section>
