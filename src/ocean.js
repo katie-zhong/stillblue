@@ -186,7 +186,7 @@ export function createOcean(emit) {
       fire(m) {
         sfx(m);
         if (m.move === 'slam') hazard({ kind: 'ring', x: m.x, y: m.y, r0: 20, r1: 175, band: 36, dur: .5, dmg: m.def.dmg, color: '#d9fbff' });
-        else for (const off of [-.3, 0, .3]) bolt(m, m.aim + off, 340, 9, [6, 9], '#d9fbff');
+        else for (const off of [-.3, 0, .3]) bolt(m, m.aim + off, 340, 9, m.def.projectileDmg, '#d9fbff');
         return .25;
       },
     },
@@ -213,7 +213,7 @@ export function createOcean(emit) {
       },
       fire(m, p) {
         sfx(m); aimAt(m, p);
-        if (m.move === 'burst') { for (let i = 0; i < 12; i++) bolt(m, m.aim + i * TAU / 12, 170, 11, [8, 12], '#b9a6ff'); return .45; }
+        if (m.move === 'burst') { for (let i = 0; i < 12; i++) bolt(m, m.aim + i * TAU / 12, 170, 11, m.def.projectileDmg, '#b9a6ff'); return .45; }
         return 1.2;
       },
       act(m, p, k, dist, dt) {
@@ -221,7 +221,7 @@ export function createOcean(emit) {
         p.vx -= (p.x - m.x) / dist * 820 * dt; p.vy -= (p.y - m.y) / dist * 820 * dt;
       },
       end(m) {
-        if (m.move === 'burst') for (let i = 0; i < 12; i++) bolt(m, m.aim + (i + .5) * TAU / 12, 150, 11, [8, 12], '#b9a6ff');
+        if (m.move === 'burst') for (let i = 0; i < 12; i++) bolt(m, m.aim + (i + .5) * TAU / 12, 150, 11, m.def.projectileDmg, '#b9a6ff');
         else { sfx(m); hazard({ kind: 'ring', x: m.x, y: m.y, r0: 20, r1: 150, band: 46, dur: .4, dmg: m.def.dmg, color: '#b9a6ff' }); }
       },
     },
@@ -261,6 +261,11 @@ export function createOcean(emit) {
       }
       const dx = p.x - m.x, dy = p.y - m.y, dist = Math.hypot(dx, dy);
       const rocketDist = Math.hypot(ROCKET.x - m.x, ROCKET.y - m.y);
+      // Attacks aimed at the player end when they reach the rocket interior.
+      if (!inOcean() && (m.mode === 'windup' || m.mode === 'act')) {
+        m.mode = 'wander';
+        m.lift = 0;
+      }
       const close = targetable && dist < SEE_RANGE;
       if (close && !state.progress.seen[m.type]) {
         state.progress.seen[m.type] = { first: Date.now(), defeated: 0 };
@@ -379,6 +384,7 @@ export function createOcean(emit) {
       if (exploreT <= 0) { exploreT = 0.25; if (markExplored(player().x, player().y, 320)) save(); }
     }
     updateMonsters(dt);
+    updateHazards(dt);
     for (const f of floaters) { f.t += dt; f.y -= dt * 34; }
     while (floaters.length && floaters[0].t > 1) floaters.shift();
   }
