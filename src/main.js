@@ -47,11 +47,12 @@ function handle(type, data) {
     case 'hurt': audio.play('hurt', { volume: .7, throttle: .25 }); document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); break;
     case 'defeat': audio.play('wounded', { volume: .5 }); break;
     case 'creature': audio.play(data, { volume: .45, throttle: 4 }); break;
-    case 'sighted': audio.play('photo', { volume: .6 }); hud.flash(`<span class="snap">▣</span> ${MONSTERS[data].name}`); break;
+    case 'sighted': audio.play('photo', { volume: .6 }); if (data === 'listener') audio.play('boss', { volume: .55 }); hud.flash(`<span class="snap">▣</span> ${MONSTERS[data].name}`); break;
     case 'gem': audio.play('confirm', { volume: .35, throttle: .1 }); break;
-    case 'pickup': audio.play('pickup'); hud.flash(`<span style="color:${PARTS.find(p => p.id === data).color}">◆</span> ⌂`); break;
+    case 'pickup': audio.play('pickup'); audio.radio('artifact', { throttle: 30, force: true }); hud.flash(`<span style="color:${PARTS.find(p => p.id === data).color}">◆</span> ${ROCKET_SVG}`); break;
     case 'denied': audio.play('denied', { volume: .4, throttle: .3 }); break;
-    case 'o2': audio.play(`o2_${data}`, { volume: .8 }); break;
+    case 'o2': audio.play(`o2_${data}`, { volume: .8 }); setTimeout(() => audio.radio(`oxygen_${data}`, { force: true }), 700); break;
+    case 'o2-empty': audio.play('alert', { volume: .6 }); hud.lost('O₂', 'Oxygen lost'); break;
     case 'refill': audio.play('airlock', { volume: .6 }); audio.refillHiss(data); break;
     case 'installed': audio.play('lock'); setTimeout(() => audio.play('repaired'), 450); hud.flash('✦'); break;
     case 'blackout': blackout(); break;
@@ -104,10 +105,15 @@ function blackout() {
   const p = state.player;
   state.progress.blackouts += 1;
   if (!dropCarriedArtifact()) save();
+  const suffocated = p.o2 <= 0;
   p.hp = 0; p.vx = p.vy = 0;
   audio.play('blackout');
+  hud.lost(suffocated ? 'O₂' : '♥', suffocated ? 'Oxygen lost' : 'Vitals lost');
   document.body.classList.add('blackout');
-  setTimeout(() => { p.hp = 35; document.body.classList.remove('blackout'); setView('rocket'); blackoutPending = false; }, 900);
+  setTimeout(() => {
+    p.hp = 35; document.body.classList.remove('blackout'); setView('rocket'); blackoutPending = false;
+    hud.clearLost(); setTimeout(() => audio.radio('retry', { force: true }), 900);
+  }, 2400);
 }
 
 // The submersible can be reached from anywhere in a level; it resets oxygen.
@@ -194,6 +200,29 @@ addEventListener('pointermove', e => {
   tip.style.transform = `translate(${Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)}px, ${e.clientY + 16}px)`;
 });
 
+// ---------- soundscape: zone ambience, music, radio cues, swim strokes ----------
+const zoneRadio = new Set(['shallows']);
+let introPlayed = false, lastZone = null, lastRocketHealth = state.progress.rocketHealth;
+function updateSoundscape(dt) {
+  if (!audio.isUnlocked() || story.open) return;
+  if (!introPlayed) { introPlayed = true; audio.radio('intro'); }
+  const p = state.player, rh = state.progress.rocketHealth;
+  if (rh < lastRocketHealth - 0.5) {
+    lastRocketHealth = rh;
+    audio.play(state.view === 'rocket' ? 'creak' : 'impact', { volume: .5, throttle: 6 });
+    audio.radio('base_damage', { throttle: 120 });
+    if (rh < ROCKET.maxIntegrity * .25) audio.play('alert', { volume: .45, throttle: 20 });
+  } else if (rh > lastRocketHealth) lastRocketHealth = rh;
+  if (state.view !== 'ocean' || p.hp <= 0) return;
+  audio.swim(dt, Math.hypot(p.vx, p.vy));
+  const zone = zoneAt(p.x, p.y).id;
+  if (zone === lastZone) return;
+  lastZone = zone;
+  audio.setLoop(zone);
+  audio.setMusic(zone === 'shallows' ? null : 'depths');
+  if (!zoneRadio.has(zone)) { zoneRadio.add(zone); audio.radio(zone, { force: true }); }
+}
+
 // ---------- loop ----------
 const camera = () => ({ x: state.player.x, y: state.player.y, w: innerWidth, h: innerHeight, scale: Math.min(1.1, Math.max(.7, Math.min(innerWidth, innerHeight) / 760)) });
 
@@ -216,6 +245,7 @@ function frame(now) {
     if (keys.has('d') || keys.has('arrowright')) input.x += 1;
   }
   ocean.update(dt, input);
+  updateSoundscape(dt);
   aimAtPointer();
   if (state.view === 'ocean' && !state.mapOpen && (attackingPointers.size || keys.has(' ') || keys.has('j'))) ocean.attack();
   if (state.view === 'ocean') ocean.render(ctx, camera());

@@ -86,6 +86,7 @@ export function createOcean(emit) {
     const before = p.o2;
     p.o2 = Math.max(0, p.o2 - level.o2 * dt);
     for (const mark of [50, 25, 10]) if (before > mark && p.o2 <= mark) emit('o2', mark);
+    if (before > 0 && p.o2 === 0) emit('o2-empty');
     if (p.o2 === 0) hurtPlayer(PLAYER.suffocate * dt, null, true);
 
     // Gems are collected by touch.
@@ -547,7 +548,8 @@ export function createOcean(emit) {
         ctx.arc(px, py, PLAYER.attack.range * scale, a - Math.PI / 2 - PLAYER.attack.arc * Math.PI / 180, a - Math.PI / 2 + PLAYER.attack.arc * Math.PI / 180);
         ctx.fill();
       }
-      if (!drawImage(ctx, 'player', px, py, 40 * scale, a)) {
+      const flip = p.heading > 180, bob = Math.sin(t * 2.2) * 2 * scale;
+      if (!drawSprite(ctx, p.hurtT > 0 ? 'player_hurt' : 'player', px, py + bob, 58 * scale, { flip })) {
         ctx.save(); ctx.translate(px, py); ctx.rotate(a);
         ctx.fillStyle = p.hurtT > 0 ? '#ff9a8a' : '#e8f4ec';
         ctx.beginPath(); ctx.arc(0, 0, PLAYER.radius * scale, 0, TAU); ctx.fill();
