@@ -1,31 +1,31 @@
-// Sprite art. Creatures use the normal / taking-damage sticker pairs from Figma
-// (public/art/creatures). Keys without a URL fall back to placeholder shapes.
-const creature = id => ({ normal: `/art/creatures/${id}-normal.svg`, hurt: `/art/creatures/${id}-hurt.svg` });
+// Sprite art. Creatures use the normal / taking-damage (`_hurt`) sticker pairs exported
+// as SVG from the Figma FINAL GRAPHICS page (public/art/creatures). Keys without a URL
+// fall back to placeholder shapes.
+const BASE = import.meta.env?.BASE_URL ?? '/';
 export const SPRITE_URLS = {
-  player: null, rocket: '/art/rocket.svg', rock: null, part: null,
+  player: null, rocket: `${BASE}art/rocket.svg`, rock: null, part: null,
   seaglass: null, pearl: null, emberstone: null,
 };
-// Creature art from the FINAL GRAPHICS page: a normal and a taking-damage (`_hurt`) pose each.
 const MONSTER_ART = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
-for (const k of MONSTER_ART) for (const v of [k, `${k}_hurt`]) SPRITE_URLS[v] = `${import.meta.env.BASE_URL}sprites/monsters/${v}.png`;
+for (const k of MONSTER_ART) {
+  SPRITE_URLS[k] = `${BASE}art/creatures/${k}-normal.svg`;
+  SPRITE_URLS[`${k}_hurt`] = `${BASE}art/creatures/${k}-hurt.svg`;
+}
+for (const id of ['power_seed', 'scanning_lens', 'thermal_heart']) SPRITE_URLS[id] = `${BASE}sprites/artifacts/${id}.svg`;
 
 const images = {};
-const loadImage = src => { const img = new Image(); img.src = src; return img; };
 for (const [key, url] of Object.entries(SPRITE_URLS)) {
-  if (!url) continue;
-  images[key] = typeof url === 'string' ? { normal: loadImage(url) } : { normal: loadImage(url.normal), hurt: loadImage(url.hurt) };
+  if (!url || typeof Image === 'undefined') continue;
+  const img = new Image(); img.src = url; images[key] = img;
 }
-const ready = img => img?.complete && img.naturalWidth > 0;
+const ready = key => images[key]?.complete && images[key].naturalWidth > 0;
 
-export const spriteUrl = (key, variant = 'normal') => {
-  const url = SPRITE_URLS[key];
-  return typeof url === 'string' ? url : url?.[variant] || null;
-};
+export const spriteUrl = (key, variant = 'normal') => SPRITE_URLS[variant === 'hurt' ? `${key}_hurt` : key] || null;
 
 // Returns true if real art was drawn, so callers can skip placeholder details.
 export function drawImage(ctx, key, x, y, size, angle = 0) {
-  const img = images[key]?.normal;
-  if (!ready(img)) return false;
+  if (!ready(key)) return false;
+  const img = images[key];
   // `size` is the longer side; the image keeps its own proportions.
   const k = img.naturalWidth / img.naturalHeight, w = k < 1 ? size * k : size, h = k < 1 ? size : size / k;
   ctx.save(); ctx.translate(x, y); ctx.rotate(angle);

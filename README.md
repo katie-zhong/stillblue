@@ -9,11 +9,12 @@ A small single-player 2D browser game about crash-landing, exploring a planet, b
 `npm install && npm run dev`, then open the printed URL. The game is top-down 2D on a plain canvas; placeholder shapes stand in for art.
 
 - **Flow:** the game opens aboard the submersible. The hatch in the central view (or ↗) goes outside to the current level; ⌂ returns aboard from anywhere and refills oxygen. Bringing a level's part home clears it: a debrief shows gems collected, creatures met and the oxygen reset, then the next level unlocks.
-- **Levels:** 1 The Shallows (Buttonback, Shellskip), 2 Wreckage Field (Glasswalker, Choir Eel), 3 The Deep (Lantern Maw, The Listener). Each is its own seabed around the submersible.
-- **Ocean:** WASD/arrows swim, move the cursor to aim, hold Space, J, or the attack control to attack repeatedly, E picks up the glowing part. M or the minimap opens the full map. Oxygen drains faster in deeper levels; at zero, health drains.
+- **Levels:** 1 The Shallows (Buttonback, Shellskip), 2 Wreckage Field (Glasswalker, Choir Eel), 3 The Deep (Lantern Maw, The Listener). Each is its own seabed around the submersible, and each creature has its own attack and voice.
+- **Ocean:** WASD/arrows swim, move the cursor to aim, hold Space, J, or the attack control to attack repeatedly, E picks up the glowing part. A carried part drops where you black out; the map and dashboard point to it for recovery. Carried and dropped parts are saved. M or the minimap opens the full map. Oxygen drains faster in deeper levels; at zero, health drains.
 - **Submersible:** drag, A/D, the side arrows or the mouse wheel pan between views: hatch, window (this level's creatures outside), creature photo wall, collection cabinet, machine bay and dashboard. Rooms start bare and fill in as gems, creatures and parts are found.
-- **Art:** level backgrounds, creature stickers (normal and taking damage), the rocket and the room views come from the Figma "FINAL GRAPHICS" page, in `public/art/`.
-- **Code:** `src/data.js` levels and tuning, `src/state.js` saved state, `src/ocean.js` simulation and drawing, `src/artwork.js` level backgrounds, `src/rocket.js` interior and debrief, `src/hud.js` compass and maps, `src/audio.js` sounds from `audio-review/`.
+- **Intro & guide:** `src/story.js` opens with the logo in `public/art/stillblue-logo.png`, then a short intro built from the level layers (› next, » skip). `src/tutorial.js` spotlights the dashboard and hatch on the first visit; erasing progress replays it.
+- **Art:** level backgrounds, creature stickers (normal and taking damage), the rocket and the room views are SVG/JPG exports from the Figma "FINAL GRAPHICS" page, in `public/art/`. Ship parts are in `public/sprites/artifacts/`.
+- **Code:** `src/data.js` levels and tuning, `src/state.js` saved state, `src/artifacts.js` part pickup/drop/install, `src/ocean.js` simulation and drawing, `src/artwork.js` level backgrounds, `src/rocket.js` interior and debrief, `src/hud.js` compass and maps, `src/audio.js` sounds from `audio-review/`. `npm test` runs the tests in `tests/`.
 
 ## Existing project context
 

@@ -3,6 +3,7 @@
 import { VIEWS, PARTS, GEMS, MONSTERS, PLAYER, ROCKET, LEVELS } from './data.js';
 import { state, clearedCount, currentLevel, levelPart, levelProgress } from './state.js';
 import { spriteUrl } from './sprites.js';
+import { artifactPosition } from './artifacts.js';
 
 const $ = s => document.querySelector(s);
 const N = VIEWS.length;
@@ -27,32 +28,46 @@ const PHOTOS = [[142, 100], [313, 97], [463, 99], [163, 238], [310, 252], [477, 
 const PHOTO_ORDER = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
 
 export function createRocket({ ocean, emit }) {
-  const root = $('#rocket'), wall = $('#pano');
-  const stations = STATIONS.map(s => ({ ...s, el: root.querySelector(`[data-station="${s.id}"]`) }));
-  const view = { yaw: 0, panInput: 0, locked: false };
+  const root = $('#rocket');
+  const viewEls = VIEWS.map(v => root.querySelector(`[data-view="${v.id}"]`));
+  const view = { pos: 0, target: 0, locked: false, get yaw() { return (this.pos / N) * 360; } };   // locked during the dashboard guide
   const wctx = $('#window-view').getContext('2d');
 
   // ---------- panning ----------
   let drag = null;
-  root.addEventListener('pointerdown', e => { if (view.locked || e.target.closest('button')) return; drag = { x: e.clientX, yaw: view.yaw, moved: 0 }; root.setPointerCapture(e.pointerId); root.classList.add('grabbing'); });
-  root.addEventListener('pointermove', e => { if (!drag) return; drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x)); view.yaw = (drag.yaw - (e.clientX - drag.x) * FOV / innerWidth + 360) % 360; });
-  const endDrag = e => {
-    // A click without dragging turns to face the station under the pointer.
-    if (drag && drag.moved < 5 && e.type === 'pointerup') {
-      const hit = stations.find(s => s.el.style.display !== 'none' && s.el.contains(document.elementFromPoint(e.clientX, e.clientY)));
-      if (hit && Math.abs(wrap(hit.angle - view.yaw)) > 8) turnTo(hit.angle);
-    }
+  root.addEventListener('pointerdown', e => {
+    if (view.locked || e.target.closest('button, #debrief')) return;
+    drag = { x: e.clientX, pos: view.pos, moved: 0 };
+    root.setPointerCapture(e.pointerId); root.classList.add('grabbing');
+  });
+  root.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
+    view.pos = view.target = drag.pos - (e.clientX - drag.x) / innerWidth;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const delta = view.pos - drag.pos;
+    // A short flick is enough to move to the neighbouring view.
+    view.target = Math.abs(delta) > .12 ? drag.pos + Math.sign(delta) * Math.max(1, Math.round(Math.abs(delta))) : drag.pos;
     drag = null; root.classList.remove('grabbing');
   };
   root.addEventListener('pointerup', endDrag); root.addEventListener('pointercancel', endDrag);
-  root.addEventListener('wheel', e => { if (view.locked) return; view.yaw = (view.yaw + (e.deltaX || e.deltaY) * .15 + 360) % 360; }, { passive: true });
-  for (const [sel, dir] of [['#pan-left', -1], ['#pan-right', 1]]) {
-    const b = $(sel);
-    b.addEventListener('pointerdown', () => { view.panInput = dir; });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (view.panInput === dir) view.panInput = 0; });
-  }
-  let turnTarget = null;
-  const turnTo = angle => { turnTarget = angle; };
+  let wheelT = 0;
+  root.addEventListener('wheel', e => {
+    if (view.locked || performance.now() - wheelT < 350) return;
+    const d = e.deltaX || e.deltaY; if (Math.abs(d) < 8) return;
+    wheelT = performance.now(); step(Math.sign(d));
+  }, { passive: true });
+  $('#pan-left').addEventListener('click', () => step(-1));
+  $('#pan-right').addEventListener('click', () => step(1));
+  const step = dir => { if (!view.locked) view.target = Math.round(view.target) + dir; };
+  const turnTo = id => { const i = VIEWS.findIndex(v => v.id === id); view.target = view.pos + wrapView(i - view.pos); };
+
+  // ---------- central view ----------
+  const centralBg = $('#central-bg'), dots = $('#level-dots');
+  dots.innerHTML = LEVELS.map(l => `<i data-tip="${l.name}"></i>`).join('');
+  $('#go-out').addEventListener('click', () => emit('go-outside'));
 
   // ---------- dashboard ----------
   const dash = { level: $('#dash-level'), o2: $('#dash-o2 i'), hp: $('#dash-hp i'), task: $('#dash-task') };
@@ -64,8 +79,9 @@ export function createRocket({ ocean, emit }) {
     dash.o2.style.transform = `scaleX(${p.o2 / PLAYER.maxO2})`;
     dash.hp.style.transform = `scaleX(${p.hp / PLAYER.maxHp})`;
     if (target) {
-      const dist = Math.round(Math.hypot(target.x - ROCKET.x, target.y - ROCKET.y) / 10);
-      const deg = bearing(target.x - ROCKET.x, target.y - ROCKET.y);
+      const pos = artifactPosition(target);   // where it lies now, if it was dropped in a blackout
+      const dist = Math.round(Math.hypot(pos.x - ROCKET.x, pos.y - ROCKET.y) / 10);
+      const deg = bearing(pos.x - ROCKET.x, pos.y - ROCKET.y);
       dash.task.innerHTML = `<i style="color:${target.color}">◆</i><span>${target.name}</span><em style="transform:rotate(${deg}deg)">↑</em><small>${dist}m</small>`;
     } else dash.task.innerHTML = '<i>✦</i>';
   }
@@ -98,7 +114,7 @@ export function createRocket({ ocean, emit }) {
       const k = fig.dataset.monster, seen = prog.seen[k];
       fig.classList.toggle('seen', !!seen);
       fig.dataset.tip = seen ? `${MONSTERS[k].name}${seen.defeated ? ` · ✕${seen.defeated}` : ''}` : '?';
-      drawPortrait(fig.querySelector('canvas'), k, seen ? MONSTERS[k].color : '#0e2a3a', 'creature', !seen);
+      fig.querySelector('img').src = seen ? spriteUrl(k) : '';
     }
     dots.querySelectorAll('i').forEach((d, i) => {
       d.className = prog.installed.includes(LEVELS[i].part) ? 'done' : LEVELS[i] === currentLevel() ? 'now' : '';
@@ -136,16 +152,17 @@ export function createRocket({ ocean, emit }) {
   let dashT = 0;
   function update(dt) {
     const p = state.player;
-    // Panning: keys, edge buttons or a requested turn.
-    let pan = view.locked ? 0 : view.panInput;
-    if (!view.locked && (keys.has('a') || keys.has('arrowleft'))) pan = -1;
-    if (!view.locked && (keys.has('d') || keys.has('arrowright'))) pan = 1;
-    if (pan) { view.yaw = (view.yaw + pan * 110 * dt + 360) % 360; turnTarget = null; }
-    if (pan || drag || turnTarget !== null) $('#tip').classList.remove('show');
-    if (turnTarget !== null) {
-      const d = wrap(turnTarget - view.yaw);
-      view.yaw = (view.yaw + d * Math.min(1, dt * 8) + 360) % 360;
-      if (Math.abs(d) < .5) turnTarget = null;
+    if (!drag) {
+      const d = view.target - view.pos;
+      view.pos += Math.abs(d) < .002 ? d : d * Math.min(1, dt * 9);
+    }
+    for (let i = 0; i < N; i++) {
+      const d = wrapView(i - view.pos);
+      const el = viewEls[i];
+      const show = Math.abs(d) < 1.05;
+      el.style.visibility = show ? 'visible' : 'hidden';
+      if (show) el.style.transform = `translateX(${d * 100}%)`;
+      el.classList.toggle('facing', Math.abs(d) < .3);
     }
     if (drag || Math.abs(view.target - view.pos) > .01) $('#tip').classList.remove('show');
 
@@ -191,5 +208,5 @@ export function createRocket({ ocean, emit }) {
   }
   function leave() { root.hidden = true; refillEl.classList.remove('show'); state.refill = null; debrief.hidden = true; debriefO2 = null; }
 
-  return { update, enter, leave, install, view, renderCollections, turnTo };
+  return { update, enter, leave, view, step, turnTo, renderCollections, get debriefOpen() { return !debrief.hidden; } };
 }

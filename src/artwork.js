@@ -1,4 +1,5 @@
-// Locally downloaded vector layers from the Stillblue Mockups v4 Figma scenes.
+// Level backgrounds: vector layers exported from the FINAL GRAPHICS page in Figma,
+// without the painted rocket (the game draws its own). [file, x, y, w, h, motion]
 export const sceneSpecs = {
   shallows: {
     fallback: '#0d4f5c',

@@ -1,6 +1,7 @@
 // Top-down ocean: simulation and rendering. Emits events for sound and HUD reactions.
 import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, LEVELS, rng, pointAround } from './data.js';
 import { state, save, markExplored, currentLevel, levelPart, levelProgress } from './state.js';
+import { artifactPosition, pickupArtifact } from './artifacts.js';
 import { drawImage, drawSprite } from './sprites.js';
 import { drawArtwork } from './artwork.js';
 
@@ -14,7 +15,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createOcean(emit) {
   // Each level builds its own seabed: rocks, kelp, gems and creatures.
-  const rocks = [], kelp = [], gems = [], monsters = [];
+  const rocks = [], kelp = [], gems = [], monsters = [], hazards = [];
   let level = null;
 
   function loadLevel(def) {
@@ -30,12 +31,20 @@ export function createOcean(emit) {
     }
     for (let i = 0; i < 200; i++) kelp.push({ x: r() * WORLD.w, y: r() * WORLD.h, h: 20 + r() * 40, phase: r() * TAU });
 
-  const monsters = [];
-  for (const [type, def] of Object.entries(MONSTERS)) {
-    for (let i = 0; i < def.count; i++) {
-      const p = pointInZone(r, def.zone);
-      monsters.push({ type, def, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: def.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, hurtT: 0, facing: 0, faceLeft: false, lift: 0, aim: 0, side: r() < .5 ? 1 : -1, seed: r() * 10, wasClose: false });
+    const g = GEMS[def.gem];
+    for (let i = 0; i < g.count; i++) {
+      let p; do { p = pointAround(r, 260, 1900); } while (rocks.some(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 20));
+      const id = `${def.gem}-${i}`;
+      gems.push({ id, type: def.gem, x: p.x, y: p.y, dropped: false, taken: state.progress.collected.includes(id) });
     }
+    for (const type of def.monsters) {
+      const mdef = MONSTERS[type];
+      for (let i = 0; i < mdef.count; i++) {
+        const p = pointAround(r, 420, 1900);
+        monsters.push({ type, def: mdef, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: mdef.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, hurtT: 0, facing: 0, faceLeft: false, lift: 0, aim: 0, side: r() < .5 ? 1 : -1, seed: r() * 10, wasClose: false });
+      }
+    }
+    hazards.length = 0;
     floaters.length = 0;
   }
 
@@ -65,7 +74,7 @@ export function createOcean(emit) {
     if (len > 1) { ix /= len; iy /= len; }
     p.vx += ix * PLAYER.accel * dt; p.vy += iy * PLAYER.accel * dt;
     p.vx -= p.vx * PLAYER.drag * dt; p.vy -= p.vy * PLAYER.drag * dt;
-    const max = p.carrying ? PLAYER.carrySpeed : PLAYER.maxSpeed, sp = Math.hypot(p.vx, p.vy);
+    const max = state.progress.carriedPart ? PLAYER.carrySpeed : PLAYER.maxSpeed, sp = Math.hypot(p.vx, p.vy);
     if (sp > max) { p.vx *= max / sp; p.vy *= max / sp; }
     p.x += p.vx * dt; p.y += p.vy * dt;
     collide(p, PLAYER.radius);
@@ -113,7 +122,7 @@ export function createOcean(emit) {
 
   function attack(towardX, towardY) {
     const p = player();
-    if (p.attackCd > 0 || !inOcean()) return;
+    if (p.hp <= 0 || p.attackCd > 0 || !inOcean()) return;
     if (towardX !== undefined) aim(towardX, towardY);
     p.attackCd = PLAYER.attack.cooldown; p.swingT = 0.18;
     emit('swing');
@@ -140,7 +149,7 @@ export function createOcean(emit) {
     const seen = state.progress.seen[m.type] || (state.progress.seen[m.type] = { first: Date.now(), defeated: 0 });
     seen.defeated += 1;
     emit('defeat', m.type);
-    // Defeated creatures sometimes leave a gem from their zone.
+    // Defeated creatures sometimes leave a gem from this level.
     if (Math.random() < 0.6) {
       gems.push({ id: `drop-${Date.now()}`, type: level.gem, x: m.x, y: m.y, dropped: true });
     }
@@ -150,7 +159,6 @@ export function createOcean(emit) {
   // ---------- creature attacks ----------
   // Hazards are things an attack leaves in the water: rings (shockwaves / landing splashes),
   // bolts (projectiles) and beams. Each hurts the player at most once.
-  const hazards = [];
   const hazard = h => hazards.push({ t: 0, hit: false, ...h });
   const bolt = (m, a, speed, r, dmg, color) => hazard({ kind: 'bolt', x: m.x, y: m.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r, dmg, color, dur: 2.2 });
   const sfx = m => emit('monster-attack', m.type);
@@ -366,21 +374,20 @@ export function createOcean(emit) {
   // E / interact: pick up the current part. Returns 'enter' when at the hatch.
   function interact() {
     const p = player();
-    const part = levelPart();
-    if (part && !p.carrying && Math.hypot(part.x - p.x, part.y - p.y) < 70) {
-      p.carrying = part.id; emit('pickup', part.id); return 'pickup';
-    }
+    if (p.hp <= 0 || !inOcean()) return null;
+    const part = pickupArtifact();
+    if (part) { emit('pickup', part.id); return 'pickup'; }
     if (nearHatch()) return 'enter';
     emit('denied');
     return null;
   }
   const nearHatch = () => Math.hypot(player().x - ROCKET.x, player().y - ROCKET.y) < ROCKET.hatch;
-  const nearPart = () => { const part = levelPart(); return part && !player().carrying && Math.hypot(part.x - player().x, part.y - player().y) < 70; };
+  const nearPart = () => { const part = levelPart(); if (!part || state.progress.carriedPart) return false; const pos = artifactPosition(part); return Math.hypot(pos.x - player().x, pos.y - player().y) < 70; };
 
   let exploreT = 0;
   function update(dt, input) {
     state.time += dt;
-    if (inOcean()) {
+    if (inOcean() && player().hp > 0) {
       updatePlayer(dt, input);
       exploreT -= dt;
       if (exploreT <= 0) { exploreT = 0.25; if (markExplored(player().x, player().y, 320)) save(); }
@@ -446,14 +453,14 @@ export function createOcean(emit) {
 
     // Current part
     const part = levelPart();
-    if (part && player().carrying !== part.id && visible(part.x, part.y, 60)) {
+    const partPos = part && artifactPosition(part);
+    if (part && !state.progress.carriedPart && visible(partPos.x, partPos.y, 60)) {
       const bob = Math.sin(t * 2) * 4;
-      if (!drawImage(ctx, 'part', sx(part.x), sy(part.y + bob), 40 * scale, t)) {
-        const glow = ctx.createRadialGradient(sx(part.x), sy(part.y), 0, sx(part.x), sy(part.y), 60 * scale);
-        glow.addColorStop(0, part.color + 'aa'); glow.addColorStop(1, part.color + '00');
-        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx(part.x), sy(part.y), 60 * scale, 0, TAU); ctx.fill();
-        diamond(ctx, sx(part.x), sy(part.y + bob), 16 * scale, part.color, t);
-      }
+      const glow = ctx.createRadialGradient(sx(partPos.x), sy(partPos.y), 0, sx(partPos.x), sy(partPos.y), 60 * scale);
+      glow.addColorStop(0, part.color + 'aa'); glow.addColorStop(1, part.color + '00');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx(partPos.x), sy(partPos.y), 60 * scale, 0, TAU); ctx.fill();
+      if (!drawSprite(ctx, part.id, sx(partPos.x), sy(partPos.y + bob), 70 * scale))
+        diamond(ctx, sx(partPos.x), sy(partPos.y + bob), 16 * scale, part.color, t);
     }
 
     // Gems
@@ -548,9 +555,10 @@ export function createOcean(emit) {
         ctx.fillStyle = '#e8f4ec'; ctx.beginPath(); ctx.moveTo(0, -26 * scale); ctx.lineTo(6 * scale, -17 * scale); ctx.lineTo(-6 * scale, -17 * scale); ctx.fill();
         ctx.restore();
       }
-      if (p.carrying) {
-        const cp = PARTS.find(x => x.id === p.carrying);
-        diamond(ctx, px + Math.cos(t * 3) * 24 * scale, py + Math.sin(t * 3) * 24 * scale, 8 * scale, cp.color, t);
+      if (state.progress.carriedPart) {
+        const cp = PARTS.find(x => x.id === state.progress.carriedPart);
+        const x = px + Math.cos(t * 3) * 30 * scale, y = py + Math.sin(t * 3) * 30 * scale;
+        if (!drawSprite(ctx, cp.id, x, y, 34 * scale)) diamond(ctx, x, y, 8 * scale, cp.color, t);
       }
     }
 

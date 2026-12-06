@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const data = await import('../src/data.js');
 const stateModule = await import('../src/state.js');
+const artifacts = await import('../src/artifacts.js');
 
 async function encounter(type) {
   const context = vm.createContext({ Math, console });
@@ -12,6 +13,7 @@ async function encounter(type) {
   const modules = {
     './data.js': data,
     './state.js': stateModule,
+    './artifacts.js': artifacts,
     './sprites.js': { drawImage() {}, drawSprite() {} },
     './artwork.js': { drawArtwork() {} },
   };
@@ -24,6 +26,7 @@ async function encounter(type) {
   await oceanModule.evaluate();
   const events = [];
   const ocean = oceanModule.namespace.createOcean((name, value) => events.push([name, value]));
+  ocean.loadLevel(data.LEVELS.find(level => level.monsters.includes(type)));   // creatures live in their own level
   ocean.rocks.length = 0;
   for (const monster of ocean.monsters) { monster.mode = 'gone'; monster.t = 1000; }
   const player = stateModule.state.player;
