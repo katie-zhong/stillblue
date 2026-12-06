@@ -1,7 +1,7 @@
 // Top-down ocean: simulation and rendering. Emits events for sound and HUD reactions.
 import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, zoneAt, rng, pointInZone } from './data.js';
 import { state, save, markExplored, nextPart } from './state.js';
-import { drawImage } from './sprites.js';
+import { drawImage, drawSprite } from './sprites.js';
 import { drawArtwork } from './artwork.js';
 
 const TAU = Math.PI * 2;
@@ -259,7 +259,7 @@ export function createOcean(emit) {
         if (m.t <= 0) Object.assign(m, { mode: 'wander', hp: def.hp, x: m.homeX, y: m.homeY, tx: m.homeX, ty: m.homeY, lift: 0 });
         continue;
       }
-      const dx = p.x - m.x, dy = p.y - m.y, dist = Math.hypot(dx, dy);
+      const dx = p.x - m.x, dy = p.y - m.y, dist = Math.hypot(dx, dy) || 1;
       const rocketDist = Math.hypot(ROCKET.x - m.x, ROCKET.y - m.y);
       const close = targetable && dist < SEE_RANGE;
       if (close && !state.progress.seen[m.type]) {
@@ -320,10 +320,6 @@ export function createOcean(emit) {
           m.t -= dt; speed = def.speed; gx = m.x - dx; gy = m.y - dy;
           if (m.t <= 0) { m.mode = 'recover'; m.t = def.cooldown * 0.5; }
           break;
-        case 'recover':
-          m.t -= dt; speed = def.speed * 0.25; gx = p.x; gy = p.y;
-          if (m.t <= 0) m.mode = targetable ? 'chase' : 'wander';
-          break;
         case 'attackRocket':
           if (inOcean() || rocketDist > ROCKET.r + def.size + 70) {
             m.mode = 'wander'; m.tx = m.homeX; m.ty = m.homeY;
@@ -345,6 +341,7 @@ export function createOcean(emit) {
         collide(m, def.size * 0.8);
       }
     }
+    updateHazards(dt);
     // One point every 12.5 seconds while a creature is at the hull: much slower
     // than oxygen loss or monster hits to player health. Persist in whole points.
     if (rocketThreat && state.progress.rocketHealth > 0) {
