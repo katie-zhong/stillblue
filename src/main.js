@@ -8,6 +8,7 @@ import { createRocket } from './rocket.js';
 import * as audio from './audio.js';
 import { createStory } from './story.js';
 import { createTutorial } from './tutorial.js';
+import { createCoach } from './coach.js';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#world'), ctx = canvas.getContext('2d');
@@ -32,6 +33,7 @@ const tutorial = createTutorial({
   onEnd: () => { rocket.view.locked = false; },
   onStep: view => rocket.turnTo(view),
 });
+const coach = createCoach({ state, ocean, onClear: () => audio.play('confirm', { volume: .5 }) });
 const maybeTour = () => {
   if (tutorial.seen() || state.view !== 'rocket' || rocket.debriefOpen) return;
   rocket.turnTo('dashboard'); setTimeout(() => state.view === 'rocket' && !story.open && tutorial.start(), 700);
@@ -39,6 +41,7 @@ const maybeTour = () => {
 
 // Game events -> sound and feedback.
 function handle(type, data) {
+  coach.event(type);
   switch (type) {
     case 'swing': audio.play('swing', { volume: .5 }); break;
     case 'hit': audio.play('hit', { volume: .6 }); break;
@@ -58,7 +61,7 @@ function handle(type, data) {
     case 'blackout': blackout(); break;
     case 'go-outside': setView('ocean'); break;
     case 'debrief-closed': audio.play('confirm', { volume: .4 }); break;
-    case 'reset': resetProgress(); tutorial.reset(); location.reload(); break;
+    case 'reset': resetProgress(); tutorial.reset(); coach.reset(); location.reload(); break;
   }
 }
 
@@ -79,6 +82,7 @@ function setView(view) {
       handle('installed');
       ocean.loadLevel(currentLevel());   // the window now looks out on the next level
     }
+    coach.event('home'); coach.pause();
     rocket.enter({ cleared }); audio.setLoop('rocket');
     maybeTour();
   } else {
@@ -86,6 +90,7 @@ function setView(view) {
     if (ocean.level !== currentLevel()) ocean.loadLevel(currentLevel());
     rocket.leave(); audio.setLoop('ocean'); audio.play('splash', { volume: .5 });
     const p = state.player; p.x = ROCKET.x; p.y = ROCKET.y + ROCKET.hatch - 30; p.vx = p.vy = 0; p.heading = 180;
+    setTimeout(() => state.view === 'ocean' && coach.resume(), 900);
   }
 }
 
@@ -245,7 +250,7 @@ function frame(now) {
     if (keys.has('d') || keys.has('arrowright')) input.x += 1;
   }
   ocean.update(dt, input);
-  updateSoundscape(dt);
+  if (state.view === 'ocean') coach.update(dt);
   aimAtPointer();
   if (state.view === 'ocean' && !state.mapOpen && (attackingPointers.size || keys.has(' ') || keys.has('j'))) ocean.attack();
   if (state.view === 'ocean') ocean.render(ctx, camera());
