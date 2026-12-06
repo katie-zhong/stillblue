@@ -96,10 +96,11 @@ test('map and compass point to the dropped position', async () => {
     }, { get(target, key) { return key in target ? target[key] : () => {}; } });
     return { addEventListener() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, getContext: () => canvas };
   }
-  const document = { querySelector: name => { if (!elements.has(name)) elements.set(name, makeElement(name)); return elements.get(name); } };
+  const document = { querySelector: name => { if (!elements.has(name)) elements.set(name, makeElement(name)); return elements.get(name); }, querySelectorAll: () => [] };
   const context = vm.createContext({ document, devicePixelRatio: 1, innerWidth: 800, innerHeight: 600, Math });
   const hudModule = new vm.SourceTextModule(fs.readFileSync(new URL('../src/hud.js', import.meta.url), 'utf8'), { context });
-  const modules = { './data.js': await import('../src/data.js'), './state.js': stateModule, './artifacts.js': artifacts };
+  const modules = { './data.js': await import('../src/data.js'), './state.js': stateModule, './artifacts.js': artifacts,
+    './icons.js': await import('../src/icons.js'), './sprites.js': { drawSprite: () => false } };
   await hudModule.link(specifier => {
     const values = modules[specifier];
     return new vm.SyntheticModule(Object.keys(values), function () {
@@ -123,7 +124,7 @@ test('blackout drops the carried part only once before returning to the rocket',
 
   const events = {}, elements = new Map(), timers = [];
   const element = () => ({ addEventListener() {}, classList: { add() {}, remove() {}, toggle() {} },
-    style: {}, setAttribute() {}, getAttribute: () => '', getContext: () => ({ setTransform() {} }) });
+    style: {}, innerHTML: '', setAttribute() {}, getAttribute: () => '', getContext: () => ({ setTransform() {} }) });
   const get = selector => { if (!elements.has(selector)) elements.set(selector, element()); return elements.get(selector); };
   const document = { querySelector: get, addEventListener() {}, body: { dataset: {}, classList: { add() {}, remove() {} } } };
   let emit;
@@ -131,7 +132,8 @@ test('blackout drops the carried part only once before returning to the rocket',
   const modules = {
     './data.js': await import('../src/data.js'), './state.js': stateModule, './artifacts.js': artifacts,
     './ocean.js': { createOcean: handler => { emit = handler; return ocean; } },
-    './hud.js': { createHud: () => ({ update() {}, flash() {} }) },
+    './hud.js': { createHud: () => ({ update() {}, flash() {}, lost() {}, clearLost() {} }) },
+    './icons.js': await import('../src/icons.js'),
     './rocket.js': { createRocket: () => ({ view: {}, enter() {}, leave() {}, update() {}, install() {} }) },
     './story.js': { createStory: () => ({ open: false, start() {} }) },
     './tutorial.js': { createTutorial: () => ({ open: false, seen: () => true, end() {} }) },
