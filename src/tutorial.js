@@ -1,14 +1,14 @@
-// Dashboard guide: spotlights each part of the rocket dashboard once, on first entry.
+// First-visit guide: spotlights the submersible dashboard, then the hatch, once.
 const KEY = 'stillblue-tour-seen';
 
 const STEPS = [
-  { target: '.gauges', icon: '◎', text: 'Air and health. Both refill in here.' },
-  { target: '#dash-parts', icon: '◆', text: 'Ship parts. Bring them back to install.' },
-  { target: '#dash-task', icon: '↑', text: 'Next part, and which way.' },
-  { target: '.stats', icon: '◇ ▣ ↺', text: 'Gems · creatures seen · blackouts' },
+  { target: '#dash-level', icon: '●○○', text: 'Levels. Bring each part home to clear one.' },
+  { target: '.screen__bars', icon: '◎', text: 'Air and health. Both refill in here.' },
+  { target: '#dash-task', icon: '↑', text: 'This level’s part, and which way.' },
+  { target: '#go-out', icon: '↗', text: 'Head out. Come back any time for air.', view: 'central' },
 ];
 
-export function createTutorial({ onStart, onEnd } = {}) {
+export function createTutorial({ onStart, onEnd, onStep } = {}) {
   const root = document.querySelector('#tour');
   const hole = root.querySelector('.tour__hole');
   const tip = root.querySelector('.tour__tip');
@@ -39,6 +39,7 @@ export function createTutorial({ onStart, onEnd } = {}) {
   function show(i) {
     index = i;
     const step = STEPS[i];
+    onStep?.(step.view || 'dashboard');
     icon.textContent = step.icon;
     text.textContent = step.text;
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));

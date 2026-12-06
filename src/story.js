@@ -31,7 +31,7 @@ function buildShot(shot) {
   scene.style.setProperty('--z1', shot.zoom[1]);
   for (const [file, x, y, w, h, motion] of sceneSpecs[shot.scene].layers) {
     const img = document.createElement('img');
-    img.src = `/art/${file}`;
+    img.src = `/art/levels/${file}`;
     img.alt = '';
     img.className = `layer ${motion}`;
     Object.assign(img.style, { left: pct(x, 1280), top: pct(y, 720), width: pct(w, 1280), height: pct(h, 720), animationDelay: `${-(x % 7)}s` });
@@ -67,7 +67,7 @@ export function createStory() {
 
   function close() {
     if (root.hidden || root.classList.contains('leaving')) return;
-    audio.setLoop('ocean');
+    audio.setLoop(document.body.dataset.view === 'rocket' ? 'rocket' : 'ocean');
     root.classList.add('leaving');
     try { sessionStorage.setItem('stillblue-intro-seen', '1'); } catch {}
     setTimeout(() => { root.hidden = true; root.classList.remove('leaving'); stage.replaceChildren(); done?.(); }, 900);
