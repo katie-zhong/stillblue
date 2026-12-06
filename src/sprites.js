@@ -5,8 +5,10 @@
 export const SPRITE_URLS = {
   player: null, rocket: null, rock: null, part: null,
   seaglass: null, pearl: null, emberstone: null,
-  buttonback: null, shellskip: null, glasswalker: null, choir_eel: null, lantern_maw: null,
 };
+// Creature art from the FINAL GRAPHICS page: a normal and a taking-damage (`_hurt`) pose each.
+const MONSTER_ART = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
+for (const k of MONSTER_ART) for (const v of [k, `${k}_hurt`]) SPRITE_URLS[v] = `${import.meta.env.BASE_URL}sprites/monsters/${v}.png`;
 
 const images = {};
 for (const [key, url] of Object.entries(SPRITE_URLS)) {
@@ -24,11 +26,30 @@ export function drawImage(ctx, key, x, y, size, angle = 0) {
   return true;
 }
 
+// Upright sprite that keeps its aspect ratio: the longer side is `size`.
+// Used for front-view creature art, which is mirrored instead of rotated.
+export function drawSprite(ctx, key, x, y, size, { flip = false, alpha = 1 } = {}) {
+  if (!ready(key)) return false;
+  const img = images[key], k = size / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = img.naturalWidth * k, h = img.naturalHeight * k;
+  ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.globalAlpha = alpha;
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  return true;
+}
+
 // Portrait for UI (photo wall, cabinet). Fills a small canvas.
-export function drawPortrait(canvas, key, color, shape = 'creature') {
+export function drawPortrait(canvas, key, color, shape = 'creature', hidden = false) {
   const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
   c.clearRect(0, 0, w, h);
-  if (ready(key)) { c.drawImage(images[key], 0, 0, w, h); return; }
+  if (ready(key)) {
+    const img = images[key], k = Math.min(w / img.naturalWidth, h / img.naturalHeight) * .9;
+    const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+    if (hidden) { c.filter = 'brightness(0)'; c.globalAlpha = .45; }    // unseen: silhouette only
+    c.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    c.filter = 'none'; c.globalAlpha = 1;
+    return;
+  }
   const g = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w * .6);
   g.addColorStop(0, '#1d5f6a'); g.addColorStop(1, '#071b2b');
   c.fillStyle = g; c.fillRect(0, 0, w, h);

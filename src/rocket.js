@@ -112,7 +112,7 @@ export function createRocket({ ocean, emit }) {
       const k = fig.dataset.monster, seen = prog.seen[k];
       fig.classList.toggle('empty', !seen);
       fig.dataset.tip = seen ? `${MONSTERS[k].name}${seen.defeated ? ` · ✕${seen.defeated}` : ''}` : '?';
-      drawPortrait(fig.querySelector('canvas'), k, seen ? MONSTERS[k].color : '#0e2a3a');
+      drawPortrait(fig.querySelector('canvas'), k, seen ? MONSTERS[k].color : '#0e2a3a', 'creature', !seen);
     }
   }
 

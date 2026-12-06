@@ -30,6 +30,8 @@ function handle(type, data) {
     case 'hit': audio.play('hit', { volume: .6 }); break;
     case 'hurt': audio.play('hurt', { volume: .7, throttle: .25 }); document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); break;
     case 'defeat': audio.play('wounded', { volume: .5 }); break;
+    case 'monster-attack': audio.creature(data, 'attack'); break;
+    case 'monster-hurt': audio.creature(data, 'hurt'); break;
     case 'creature': audio.play(data, { volume: .45, throttle: 4 }); break;
     case 'sighted': audio.play('photo', { volume: .6 }); hud.flash(`<span class="snap">▣</span> ${MONSTERS[data].name}`); break;
     case 'gem': audio.play('confirm', { volume: .35, throttle: .1 }); break;

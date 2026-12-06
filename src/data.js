@@ -20,13 +20,21 @@ export const PLAYER = {
   suffocate: 7, // hp per second once oxygen is empty
 };
 
-// sprite: key for src/sprites.js. Supply art there later.
+// Each creature has its own attack `style` (see ATTACKS in src/ocean.js) and its own
+// attack/hurt voice (see VOICES in src/audio.js). `range` is how close it must be to start an attack.
 export const MONSTERS = {
-  buttonback:  { name: 'Buttonback',  zone: 'shallows', count: 5, hp: 30,  dmg: [4, 6],   speed: 75,  aggro: 230, reach: 46, size: 22, windup: .55, cooldown: 1.5, flee: 0,   color: '#e0b46a', sound: 'chitter' },
-  shellskip:   { name: 'Shellskip',   zone: 'shallows', count: 4, hp: 22,  dmg: [3, 5],   speed: 135, aggro: 260, reach: 40, size: 16, windup: .35, cooldown: 1.0, flee: 1.3, color: '#f2d7a0', sound: 'chitter' },
-  glasswalker: { name: 'Glasswalker', zone: 'wreckage', count: 4, hp: 70,  dmg: [9, 13],  speed: 95,  aggro: 300, reach: 56, size: 26, windup: .6,  cooldown: 1.6, flee: 0,   color: '#bfe8ef', sound: 'growl' },
-  choir_eel:   { name: 'Choir Eel',   zone: 'wreckage', count: 3, hp: 90,  dmg: [10, 15], speed: 150, aggro: 320, reach: 60, size: 24, windup: .45, cooldown: 1.3, flee: .8,  color: '#8fb7ff', sound: 'growl' },
-  lantern_maw: { name: 'Lantern Maw', zone: 'deep',     count: 3, hp: 180, dmg: [20, 28], speed: 85,  aggro: 200, reach: 80, size: 40, windup: .8,  cooldown: 2.0, flee: 0,   color: '#ffcf6e', sound: 'close' },
+  // Hops up and lands where you were standing.
+  buttonback:  { name: 'Buttonback',   zone: 'shallows', count: 5, hp: 30,  dmg: [5, 7],   speed: 70,  aggro: 240, range: 150, size: 22, windup: .6,  cooldown: 1.5, splash: 64, style: 'bounce',  color: '#6fd3c0', sound: 'chitter' },
+  // Zig-zags in, double-pinches, then scuttles away.
+  shellskip:   { name: 'Shellskip',    zone: 'shallows', count: 4, hp: 22,  dmg: [3, 4],   speed: 140, aggro: 260, range: 40,  size: 18, windup: .25, cooldown: 1.0, flee: 1.3, style: 'nip', color: '#f2d7a0', sound: 'chitter' },
+  // Slams a shockwave up close, throws glass shards at range.
+  glasswalker: { name: 'Glasswalker',  zone: 'wreckage', count: 4, hp: 70,  dmg: [9, 13],  speed: 90,  aggro: 300, range: 300, size: 28, windup: .6,  cooldown: 1.6, style: 'shatter', color: '#7fc9a8', sound: 'growl' },
+  // Keeps its distance and sings a beam down a line.
+  choir_eel:   { name: 'Choir Eel',    zone: 'wreckage', count: 3, hp: 90,  dmg: [11, 15], speed: 120, aggro: 340, range: 320, keep: 230, size: 30, windup: .9, cooldown: 1.4, style: 'chorus', color: '#9fae6a', sound: 'growl' },
+  // Glows, then lunges a long way with a heavy bite.
+  lantern_maw: { name: 'Lantern Maw',  zone: 'deep',     count: 3, hp: 180, dmg: [20, 28], speed: 80,  aggro: 260, range: 290, size: 40, windup: .85, cooldown: 2.0, style: 'lunge', color: '#4b6fb8', sound: 'close' },
+  // Rings of echoes, or draws you in before a close pulse.
+  listener:    { name: 'The Listener', zone: 'deep',     count: 1, hp: 320, dmg: [14, 20], speed: 55,  aggro: 360, range: 330, keep: 210, size: 48, windup: 1.0, cooldown: 1.8, style: 'echo', color: '#6b5fb0', sound: 'deepcall' },
 };
 
 export const GEMS = {
