@@ -1,5 +1,5 @@
 // Authoritative game state. Only `progress` is saved between sessions.
-import { ROCKET, PLAYER, GEMS, WORLD } from './data.js';
+import { ROCKET, PLAYER, GEMS, WORLD, PARTS } from './data.js';
 
 const SAVE_KEY = 'stillblue-2d-v1';
 export const FOG_CELL = 100;
@@ -7,6 +7,8 @@ export const FOG_COLS = Math.ceil(WORLD.w / FOG_CELL);
 
 const freshProgress = () => ({
   installed: [],                                       // part ids installed in the rocket
+  carriedPart: null,
+  droppedParts: {},                                    // positions of parts dropped on blackout
   collected: [],                                       // world gem ids already picked up
   gems: Object.fromEntries(Object.keys(GEMS).map(k => [k, 0])),
   seen: {},                                            // monster type -> { first, defeated }
@@ -20,7 +22,21 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (!saved) return freshProgress();
     const base = freshProgress();
-    return { ...base, ...saved, gems: { ...base.gems, ...saved.gems } };
+    const progress = { ...base, ...saved, gems: { ...base.gems, ...saved.gems } };
+    const validIds = new Set(PARTS.map(part => part.id));
+    progress.installed = Array.isArray(saved.installed) ? [...new Set(saved.installed.filter(id => validIds.has(id)))] : [];
+    const objective = PARTS.find(part => !progress.installed.includes(part.id));
+    progress.carriedPart = objective && saved.carriedPart === objective.id ? saved.carriedPart : null;
+    progress.droppedParts = {};
+    if (saved.droppedParts && typeof saved.droppedParts === 'object' && !Array.isArray(saved.droppedParts)) {
+      for (const [id, position] of Object.entries(saved.droppedParts)) {
+        if (id !== objective?.id || id === progress.carriedPart || !position || typeof position !== 'object') continue;
+        if (Number.isFinite(position.x) && Number.isFinite(position.y) && position.x >= 0 && position.x <= WORLD.w && position.y >= 0 && position.y <= WORLD.h) {
+          progress.droppedParts[id] = { x: position.x, y: position.y };
+        }
+      }
+    }
+    return progress;
   } catch { return freshProgress(); }
 }
 
@@ -29,7 +45,7 @@ export const state = {
   time: 0,
   player: {
     x: ROCKET.x, y: ROCKET.y + ROCKET.hatch - 30, vx: 0, vy: 0, heading: 180,
-    hp: PLAYER.maxHp, o2: PLAYER.maxO2, carrying: null, attackCd: 0, swingT: 0, hurtT: 0,
+    hp: PLAYER.maxHp, o2: PLAYER.maxO2, attackCd: 0, swingT: 0, hurtT: 0,
   },
   progress: load(),
   refill: null,           // { from, t, dur } while the tank refills inside the rocket
@@ -42,7 +58,7 @@ export function save() {
 
 export function resetProgress() {
   state.progress = freshProgress();
-  Object.assign(state.player, { hp: PLAYER.maxHp, o2: PLAYER.maxO2, carrying: null });
+  Object.assign(state.player, { hp: PLAYER.maxHp, o2: PLAYER.maxO2 });
   save();
 }
 

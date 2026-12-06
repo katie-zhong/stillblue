@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const data = await import('../src/data.js');
 const stateModule = await import('../src/state.js');
+const artifacts = await import('../src/artifacts.js');
 
 async function loadOcean(imagesAvailable) {
   class Image {
@@ -31,6 +32,7 @@ async function loadOcean(imagesAvailable) {
   await ocean.link(specifier => ({
     './data.js': () => synthetic(data),
     './state.js': () => synthetic(stateModule),
+    './artifacts.js': () => synthetic(artifacts),
     './sprites.js': () => sprites,
     './artwork.js': () => artwork,
   })[specifier]());
@@ -62,3 +64,25 @@ for (const imagesAvailable of [true, false]) {
     assert.ok(calls.fills.includes('#e8f4ec'), 'player placeholder should be drawn');
   });
 }
+
+test('each artifact uses its own artwork on the seabed and when carried', async () => {
+  const ocean = await loadOcean(true);
+  const player = stateModule.state.player;
+  stateModule.state.view = 'ocean';
+  stateModule.state.progress.droppedParts = {};
+  for (const monster of ocean.monsters) monster.mode = 'gone';
+  for (const [index, part] of data.PARTS.entries()) {
+    stateModule.state.progress.installed = data.PARTS.slice(0, index).map(p => p.id);
+    stateModule.state.progress.carriedPart = null;
+    Object.assign(player, { x: part.x, y: part.y, hp: data.PLAYER.maxHp });
+    const cam = { x: player.x, y: player.y, w: 800, h: 600, scale: 1 };
+    let { ctx, calls } = canvas();
+    ocean.render(ctx, cam);
+    assert.ok(calls.images.includes(`/sprites/artifacts/${part.id}.svg`), `${part.id} should appear on the seabed`);
+    assert.equal(ocean.interact(), 'pickup');
+    assert.equal(stateModule.state.progress.carriedPart, part.id);
+    ({ ctx, calls } = canvas());
+    ocean.render(ctx, cam);
+    assert.ok(calls.images.includes(`/sprites/artifacts/${part.id}.svg`), `${part.id} should appear while carried`);
+  }
+});

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#bde7ff" stop-opacity=".7"/><stop offset="1" stop-color="#5ba4ef" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lens" cx=".35" cy=".3"><stop stop-color="#f1ffff"/><stop offset=".25" stop-color="#9de4ff"/><stop offset=".7" stop-color="#376eae"/><stop offset="1" stop-color="#123650"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#glow)"/>
+  <path d="M19 51 34 38 41 21h46l7 17 15 13v26L94 90l-7 17H41l-7-17-15-13Z" fill="#264f65" stroke="#b2e7ea" stroke-width="4"/>
+  <circle cx="64" cy="64" r="31" fill="#102f4b" stroke="#d3f8ff" stroke-width="4"/>
+  <circle cx="64" cy="64" r="23" fill="url(#lens)" stroke="#6ac4ed" stroke-width="2"/>
+  <path d="M47 58c3-8 9-13 17-15M81 70c-3 8-9 13-17 15" fill="none" stroke="#e0ffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 34v8M64 86v8M34 64h8M86 64h8" stroke="#e0ffff" stroke-width="3"/>
+  <circle cx="58" cy="56" r="5" fill="#f0ffff" opacity=".8"/>
+</svg>

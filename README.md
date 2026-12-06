@@ -8,7 +8,7 @@ A small single-player 2D browser game about crash-landing, exploring a planet, b
 
 `npm install && npm run dev`, then open the printed URL. The game is top-down 2D on a plain canvas; placeholder shapes stand in for art.
 
-- **Ocean:** WASD/arrows swim, move the cursor to aim, hold Space, J, or the attack control to attack repeatedly, E picks up the glowing part or enters the rocket at the dashed ring. M or the minimap opens the full map. Oxygen drains faster in deeper water; at zero, health drains.
+- **Ocean:** WASD/arrows swim, move the cursor to aim, hold Space, J, or the attack control to attack repeatedly, E picks up the glowing part or enters the rocket at the dashed ring. A carried part drops where you black out; the map and compass point to it for recovery. Carried and dropped parts are saved. M or the minimap opens the full map. Oxygen drains faster in deeper water; at zero, health drains.
 - **Rocket:** drag, A/D, the side arrows or the mouse wheel pan the 360° room. Stations: window (live outside view), dashboard (vitals, parts, next task, install), trophy cabinet (hover for counts), creature photo wall, hatch. Entering refills oxygen with sound and heals over time.
 - **Intro & guide:** `src/story.js` opens with the supplied logo in `public/art/stillblue-logo.png`, then plays a short intro built from the Figma scene layers in `public/art` (› next, » skip). `src/tutorial.js` spotlights the dashboard on the first rocket entry (› next, » skip); erasing progress replays it.
 - **Code:** `src/data.js` world and tuning, `src/state.js` saved state, `src/ocean.js` simulation and drawing, `src/rocket.js` interior, `src/hud.js` compass and maps, `src/audio.js` sounds from `audio-review/`.

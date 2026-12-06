@@ -1,6 +1,7 @@
 // HUD: vitals, compass, minimap and the expanded map.
 import { WORLD, ROCKET, PARTS, PLAYER, STATIONS } from './data.js';
 import { state, FOG_CELL, FOG_COLS, nextPart } from './state.js';
+import { artifactPosition } from './artifacts.js';
 
 const $ = s => document.querySelector(s);
 const TAU = Math.PI * 2;
@@ -66,10 +67,11 @@ export function createHud({ onMapToggle }) {
     ctx.fillStyle = '#e8f4ec'; ctx.beginPath(); ctx.arc(X(ROCKET.x), Y(ROCKET.y), Math.max(4, ROCKET.r * s), 0, TAU); ctx.fill();
     // Objective
     const part = nextPart(PARTS);
-    if (part && state.player.carrying !== part.id) {
+    if (part && !state.progress.carriedPart) {
+      const pos = artifactPosition(part);
       const pulse = 4 + Math.sin(state.time * 4) * 2;
-      ctx.strokeStyle = part.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(part.x), Y(part.y), pulse + (full ? 6 : 2), 0, TAU); ctx.stroke();
-      ctx.fillStyle = part.color; ctx.beginPath(); ctx.arc(X(part.x), Y(part.y), 3, 0, TAU); ctx.fill();
+      ctx.strokeStyle = part.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(pos.x), Y(pos.y), pulse + (full ? 6 : 2), 0, TAU); ctx.stroke();
+      ctx.fillStyle = part.color; ctx.beginPath(); ctx.arc(X(pos.x), Y(pos.y), 3, 0, TAU); ctx.fill();
     }
     // Player arrow
     if (state.view === 'ocean' || full) {
@@ -91,14 +93,14 @@ export function createHud({ onMapToggle }) {
     o2El.classList.toggle('low', p.o2 < 25);
     hpEl.classList.toggle('low', p.hp < 30);
     rocketEl.classList.toggle('low', state.progress.rocketHealth < ROCKET.maxIntegrity * 0.25);
-    const part = PARTS.find(x => x.id === p.carrying);
+    const part = PARTS.find(x => x.id === state.progress.carriedPart);
     carry.style.display = part ? 'block' : 'none';
     if (part) carry.style.color = part.color;
 
     if (state.view === 'ocean') {
       const target = nextPart(PARTS);
       const markers = [{ deg: bearing(ROCKET.x - p.x, ROCKET.y - p.y), icon: '⌂', color: '#e8f4ec' }];
-      if (target && !p.carrying) markers.push({ deg: bearing(target.x - p.x, target.y - p.y), icon: '◆', color: target.color });
+      if (target && !state.progress.carriedPart) { const pos = artifactPosition(target); markers.push({ deg: bearing(pos.x - p.x, pos.y - p.y), icon: '◆', color: target.color }); }
       drawCompass(p.heading, markers);
     } else {
       drawCompass(interior.yaw, STATIONS.map(s => ({ deg: s.angle, icon: s.icon, color: '#c8f8e9' })));

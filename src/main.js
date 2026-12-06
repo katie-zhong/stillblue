@@ -1,6 +1,7 @@
 import './style.css';
 import { ROCKET, PLAYER, PARTS, MONSTERS, GEMS } from './data.js';
 import { state, save, resetProgress } from './state.js';
+import { dropCarriedArtifact } from './artifacts.js';
 import { createOcean } from './ocean.js';
 import { createHud } from './hud.js';
 import { createRocket } from './rocket.js';
@@ -13,6 +14,7 @@ const canvas = $('#world'), ctx = canvas.getContext('2d');
 const toggle = $('#view-toggle'), interactBtn = $('#interact'), attackBtn = $('#attack');
 const keys = new Set();
 let pointerAim = null;
+let blackoutPending = false;
 const attackingPointers = new Set();
 
 function clearAttackInput() {
@@ -74,22 +76,28 @@ function setView(view) {
 }
 
 function blackout() {
+  if (blackoutPending) return;
+  blackoutPending = true;
   clearAttackInput();
+  keys.clear();
   const p = state.player;
-  state.progress.blackouts += 1; save();
-  p.carrying = null; p.hp = 35;
+  state.progress.blackouts += 1;
+  if (!dropCarriedArtifact()) save();
+  p.hp = 0; p.vx = p.vy = 0;
   audio.play('blackout');
   document.body.classList.add('blackout');
-  setTimeout(() => { document.body.classList.remove('blackout'); setView('rocket'); }, 900);
+  setTimeout(() => { p.hp = 35; document.body.classList.remove('blackout'); setView('rocket'); blackoutPending = false; }, 900);
 }
 
 function tryEnter() {
+  if (blackoutPending) return;
   if (state.view !== 'ocean') return setView('ocean');
   if (ocean.nearHatch()) return setView('rocket');
   handle('denied'); toggle.classList.remove('denied'); void toggle.offsetWidth; toggle.classList.add('denied');
 }
 
 function interact() {
+  if (blackoutPending) return;
   if (state.view === 'rocket') { if (!rocket.install()) setView('ocean'); return; }
   const result = ocean.interact();
   if (result === 'enter') setView('rocket');
@@ -99,6 +107,7 @@ function interact() {
 addEventListener('keydown', e => {
   if (story.open) return story.key(e);
   if (tutorial.open) return tutorial.key(e);
+  if (blackoutPending) return;
   audio.unlock();
   const k = e.key.toLowerCase();
   if (k === ' ' || k === 'j') {
@@ -188,7 +197,7 @@ function frame(now) {
   if (state.view === 'ocean') ocean.render(ctx, camera());
   else rocket.update(dt, keys);
   hud.update(dt, rocket.view);
-  interactBtn.classList.toggle('ready', state.view === 'rocket' ? !!state.player.carrying : ocean.nearPart() || ocean.nearHatch());
+  interactBtn.classList.toggle('ready', state.view === 'rocket' ? !!state.progress.carriedPart : ocean.nearPart() || ocean.nearHatch());
   toggle.classList.toggle('ready', state.view === 'rocket' || ocean.nearHatch());
 }
 

@@ -9,6 +9,7 @@ export const SPRITE_URLS = {
 // Creature art from the FINAL GRAPHICS page: a normal and a taking-damage (`_hurt`) pose each.
 const MONSTER_ART = ['buttonback', 'shellskip', 'glasswalker', 'choir_eel', 'lantern_maw', 'listener'];
 for (const k of MONSTER_ART) for (const v of [k, `${k}_hurt`]) SPRITE_URLS[v] = `${import.meta.env.BASE_URL}sprites/monsters/${v}.png`;
+for (const id of ['power_seed', 'scanning_lens', 'thermal_heart']) SPRITE_URLS[id] = `${import.meta.env.BASE_URL}sprites/artifacts/${id}.svg`;
 
 const images = {};
 for (const [key, url] of Object.entries(SPRITE_URLS)) {

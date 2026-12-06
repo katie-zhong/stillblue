@@ -1,6 +1,7 @@
 // Rocket interior: a 360° pannable room with interactive stations.
 import { STATIONS, PARTS, GEMS, MONSTERS, PLAYER, ROCKET } from './data.js';
-import { state, save, nextPart } from './state.js';
+import { state, nextPart } from './state.js';
+import { artifactPosition, installCarriedArtifact } from './artifacts.js';
 import { drawPortrait } from './sprites.js';
 
 const $ = s => document.querySelector(s);
@@ -46,10 +47,7 @@ export function createRocket({ ocean, emit }) {
   $('#reset').addEventListener('click', () => { if (confirm('Erase all progress?')) emit('reset'); });
 
   function install() {
-    const p = state.player;
-    if (!p.carrying) return false;
-    state.progress.installed.push(p.carrying);
-    p.carrying = null; save();
+    if (!installCarriedArtifact()) return false;
     emit('installed');
     renderCollections();
     return true;
@@ -66,16 +64,17 @@ export function createRocket({ ocean, emit }) {
     ring(dash.hp, p.hp / PLAYER.maxHp * 100, p.hp < 30 ? '#fa957c' : '#f0d98b');
     for (const el of dash.parts.children) {
       const id = el.dataset.part;
-      el.className = 'slot' + (prog.installed.includes(id) ? ' done' : p.carrying === id ? ' carried' : '');
+      el.className = 'slot' + (prog.installed.includes(id) ? ' done' : prog.carriedPart === id ? ' carried' : '');
     }
     const target = nextPart(PARTS);
-    dash.install.hidden = !p.carrying;
-    if (p.carrying) {
-      const part = PARTS.find(x => x.id === p.carrying);
+    dash.install.hidden = !prog.carriedPart;
+    if (prog.carriedPart) {
+      const part = PARTS.find(x => x.id === prog.carriedPart);
       dash.task.innerHTML = `<i style="color:${part.color}">◆</i><span>${part.name}</span>`;
     } else if (target) {
-      const dist = Math.round(Math.hypot(target.x - ROCKET.x, target.y - ROCKET.y) / 10);
-      const deg = bearing(target.x - ROCKET.x, target.y - ROCKET.y);
+      const pos = artifactPosition(target);
+      const dist = Math.round(Math.hypot(pos.x - ROCKET.x, pos.y - ROCKET.y) / 10);
+      const deg = bearing(pos.x - ROCKET.x, pos.y - ROCKET.y);
       dash.task.innerHTML = `<i style="color:${target.color}">◆</i><span>${target.name}</span><em style="transform:rotate(${deg}deg)">↑</em><small>${dist}m</small>`;
     } else {
       dash.task.innerHTML = '<i>✦</i>';
@@ -106,7 +105,7 @@ export function createRocket({ ocean, emit }) {
       const part = PARTS.find(p => p.id === fig.dataset.trophy), have = prog.installed.includes(part.id);
       fig.classList.toggle('empty', !have);
       fig.dataset.tip = have ? part.name : '?';
-      drawPortrait(fig.querySelector('canvas'), 'part', have ? part.color : '#24455a', 'gem');
+      drawPortrait(fig.querySelector('canvas'), part.id, have ? part.color : '#24455a', 'gem', !have);
     }
     for (const fig of photos.querySelectorAll('[data-monster]')) {
       const k = fig.dataset.monster, seen = prog.seen[k];
@@ -185,7 +184,7 @@ export function createRocket({ ocean, emit }) {
     view.yaw = 0; turnTarget = null;
     startRefill();
     renderCollections(); renderDashboard();
-    if (state.player.carrying) setTimeout(() => turnTo(90), 600);   // face the dashboard to install
+    if (state.progress.carriedPart) setTimeout(() => turnTo(90), 600);   // face the dashboard to install
   }
   function leave() { root.hidden = true; refillEl.classList.remove('show'); state.refill = null; }
 
