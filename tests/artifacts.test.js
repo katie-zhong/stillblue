@@ -135,6 +135,7 @@ test('blackout drops the carried part only once before returning to the rocket',
     './rocket.js': { createRocket: () => ({ view: {}, enter() {}, leave() {}, update() {}, install() {} }) },
     './story.js': { createStory: () => ({ open: false, start() {} }) },
     './tutorial.js': { createTutorial: () => ({ open: false, seen: () => true, end() {} }) },
+    './coach.js': { createCoach: () => ({ event() {}, update() {}, resume() {}, pause() {}, reset() {} }) },
     './audio.js': { play() {}, setLoop() {}, unlock() {} },
   };
   const context = vm.createContext({ document, window: {}, performance: { now: () => 0 }, innerWidth: 800,
