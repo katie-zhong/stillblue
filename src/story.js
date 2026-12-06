@@ -5,9 +5,10 @@ import * as audio from './audio.js';
 // focus: point in the 1280×720 scene the camera drifts toward; zoom: [start, end].
 const SHOTS = [
   { image: '/art/stillblue-logo.png', line: '<span class="story__logo-name">Stillblue</span>' },
-  { scene: 'shallows', focus: [838, 347], zoom: [1.5, 1.75], line: '<span class="glyphs"><i>◆</i> → <i>⌂</i></span>' },
-  { scene: 'deep', focus: [684, 318], zoom: [1.3, 1.6], line: 'Something knocked.', sound: 'hullKnocks' },
-  { scene: 'wreckage', focus: [695, 447], zoom: [1.6, 1.9], line: 'A signal. Ours.' },
+  { scene: 'shallows', focus: [640, 300], zoom: [1, 1.1], line: 'An old signal pulled your ship off course. You crashed into the sea.' },
+  { scene: 'shallows', focus: [838, 347], zoom: [1.5, 1.75], line: 'Its parts are scattered across the seabed. Bring them back to the ship. <span class="glyphs"><i>◆</i> → <i>⌂</i></span>' },
+  { scene: 'deep', focus: [747, 286], zoom: [1.3, 1.6], line: 'Go too deep and something finds you. At night, it knocks on the hull.', sound: 'hullKnocks' },
+  { scene: 'wreckage', focus: [640, 300], zoom: [1.3, 1.55], line: 'Far below, a signal is calling out with your ship’s ID.' },
 ];
 
 const pct = (v, of) => `${(v / of) * 100}%`;
