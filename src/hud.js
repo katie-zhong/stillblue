@@ -1,6 +1,6 @@
 // HUD: vitals, compass, minimap and the expanded map.
-import { WORLD, ROCKET, PARTS, PLAYER, STATIONS } from './data.js';
-import { state, FOG_CELL, FOG_COLS, nextPart } from './state.js';
+import { WORLD, ROCKET, PARTS, PLAYER, VIEWS } from './data.js';
+import { state, FOG_CELL, FOG_COLS, levelPart, currentLevel, levelProgress } from './state.js';
 import { artifactPosition } from './artifacts.js';
 import { ROCKET_SVG, drawRocketIcon } from './icons.js';
 import { drawSprite } from './sprites.js';
@@ -54,10 +54,9 @@ export function createHud({ onMapToggle }) {
     const s = size / (radius * 2), X = x => (x - cx) * s + size / 2, Y = y => (y - cy) * s + size / 2;
     ctx.clearRect(0, 0, size, size);
     ctx.fillStyle = '#081d2e'; ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#0a2539'; ctx.fillRect(X(0), Y(0), WORLD.w * s, WORLD.h * s);
-    for (const [r, c] of [[1600, '#15485e'], [900, '#1d6b74']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(ROCKET.x), Y(ROCKET.y), r * s, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = currentLevel().color; ctx.fillRect(X(0), Y(0), WORLD.w * s, WORLD.h * s);
     // Unexplored cells stay dark.
-    const ex = state.progress.explored;
+    const ex = levelProgress().explored;
     ctx.fillStyle = '#040e18d9';
     const i0 = Math.max(0, Math.floor((cx - radius) / FOG_CELL)), i1 = Math.min(FOG_COLS - 1, Math.floor((cx + radius) / FOG_CELL));
     const j0 = Math.max(0, Math.floor((cy - radius) / FOG_CELL)), j1 = Math.min(FOG_COLS - 1, Math.floor((cy + radius) / FOG_CELL));
@@ -73,7 +72,7 @@ export function createHud({ onMapToggle }) {
     ctx.strokeStyle = '#f0a16f'; ctx.lineWidth = 1.5; ctx.stroke();
     drawRocketIcon(ctx, X(ROCKET.x), Y(ROCKET.y), rr * 1.6, '#f4fbf8');
     // Objective
-    const part = nextPart(PARTS);
+    const part = levelPart();
     if (part && !state.progress.carriedPart) {
       const pos = artifactPosition(part);
       const pulse = 4 + Math.sin(state.time * 4) * 2;
@@ -119,12 +118,12 @@ export function createHud({ onMapToggle }) {
     if (part) carry.style.color = part.color;
 
     if (state.view === 'ocean') {
-      const target = nextPart(PARTS);
-      const markers = [{ deg: bearing(ROCKET.x - p.x, ROCKET.y - p.y), rocket: true, color: '#f4fbf8' }];
+      const target = levelPart();
+      const markers = [{ deg: bearing(ROCKET.x - p.x, ROCKET.y - p.y), icon: '⌂', color: '#e8f4ec' }];
       if (target && !state.progress.carriedPart) { const pos = artifactPosition(target); markers.push({ deg: bearing(pos.x - p.x, pos.y - p.y), icon: '◆', color: target.color }); }
       drawCompass(p.heading, markers);
     } else {
-      drawCompass(interior.yaw, STATIONS.map(s => ({ deg: s.angle, icon: s.icon, color: '#c8f8e9' })));
+      drawCompass(interior.yaw, VIEWS.map((v, i) => ({ deg: i * 360 / VIEWS.length, icon: v.icon, color: '#c8f8e9' })));
     }
 
     sizeCanvas(mini, 150, 150);

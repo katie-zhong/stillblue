@@ -59,7 +59,7 @@ for (const imagesAvailable of [true, false]) {
     Object.assign(monster, { mode: 'wander', x: player.x + 80, y: player.y });
     const { ctx, calls } = canvas();
     ocean.render(ctx, { x: player.x, y: player.y, w: 800, h: 600, scale: 1 });
-    if (imagesAvailable) assert.ok(calls.images.includes(`/sprites/monsters/${monster.type}.png`));
+    if (imagesAvailable) assert.ok(calls.images.includes(`/art/creatures/${monster.type}-normal.svg`));
     else assert.ok(calls.fills.includes(monster.def.color), 'monster fallback should be drawn');
     if (imagesAvailable) assert.ok(calls.images.includes('/sprites/player.png'), 'player art should be drawn');
     else assert.ok(calls.fills.includes('#e8f4ec'), 'player placeholder should be drawn');

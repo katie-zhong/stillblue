@@ -1,0 +1,44 @@
+<svg width="1065" height="265" viewBox="0 0 1065 265" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_43_2)">
+<g clip-path="url(#clip1_43_2)">
+<g>
+<g>
+<g>
+<path d="M127 265C197.14 265 254 215.751 254 155C254 94.2487 197.14 45 127 45C56.8598 45 0 94.2487 0 155C0 215.751 56.8598 265 127 265Z" fill="url(#paint0_radial_43_2)"/>
+<path d="M961 260C1018.44 260 1065 201.797 1065 130C1065 58.203 1018.44 0 961 0C903.562 0 857 58.203 857 130C857 201.797 903.562 260 961 260Z" fill="url(#paint1_radial_43_2)"/>
+<path d="M61 219L94 195H133L164 213L137 229L97 232L61 219ZM908 191L936 168L982 165L1008 185L975 200L940 203L908 191Z" fill="#273255"/>
+<path d="M115 210L113 172M113 172L93 142M113 172L140 145L151 111M113 172L130 197L155 202M93 142L91 104M93 142L63 130L50 105M93 142L115 123L119 88" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#6256A0"/>
+<path d="M91 114L74 98L68 80M91 104L95 85L89 72M63 130L45 135L29 123M50 105L53 89M115 123L135 120L143 105M119 101L108 88L109 70M140 145L163 142L177 125M153 81L146 94L151 111L172 98L176 84M130 197L143 177L161 170M155 202L176 194" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#9580CE"/>
+<path d="M950 183L957 152M957 152L945 125M957 152L983 131M945 125L954 92L945 68M945 125L921 112L909 83M983 131L991 101M983 131L1006 140L1023 128" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke="#7864B7"/>
+<path d="M945 68L954 49M948 77L931 68L925 52M954 92L970 80L974 61M921 112L904 115L891 103M909 83L914 67M991 101L983 86L989 70M991 110L1008 101L1018 81M1006 140L1010 123M957 152L933 160L920 149M953 171L977 168L990 157" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A08BD9"/>
+<path d="M183 257L190 231M190 231L179 213M190 231L207 216L209 197M190 245L212 243L222 229M850 255L857 235M857 235L846 218M857 235L877 223L880 206" stroke-width="3" stroke-linecap="round" stroke="#4D568B"/>
+<path d="M72 238L73 223M88 241L94 224M166 182L175 168M907 205L911 192M923 211L930 197" stroke-width="2" stroke-linecap="round" stroke="#4B9FBD"/>
+<g>
+<path d="M73 224.5C74.933 224.5 76.5 223.381 76.5 222C76.5 220.619 74.933 219.5 73 219.5C71.067 219.5 69.5 220.619 69.5 222C69.5 223.381 71.067 224.5 73 224.5Z" fill="#75E4DC"/>
+<path d="M95 225.5C97.2091 225.5 99 224.381 99 223C99 221.619 97.2091 220.5 95 220.5C92.7909 220.5 91 221.619 91 223C91 224.381 92.7909 225.5 95 225.5Z" fill="#6BCBDC"/>
+<path d="M176 169C177.657 169 179 168.105 179 167C179 165.895 177.657 165 176 165C174.343 165 173 165.895 173 167C173 168.105 174.343 169 176 169Z" fill="#75E4DC"/>
+<path d="M912 193C913.933 193 915.5 192.105 915.5 191C915.5 189.895 913.933 189 912 189C910.067 189 908.5 189.895 908.5 191C908.5 192.105 910.067 193 912 193Z" fill="#75E4DC"/>
+<path d="M931 198C932.657 198 934 197.105 934 196C934 194.895 932.657 194 931 194C929.343 194 928 194.895 928 196C928 197.105 929.343 198 931 198Z" fill="#75E4DC"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_43_2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(127 155) scale(127 110)">
+<stop stop-color="#8064EE" stop-opacity="0.25"/>
+<stop offset="1" stop-color="#6652CF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint1_radial_43_2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(961 130) scale(104 130)">
+<stop stop-color="#8064EE" stop-opacity="0.25"/>
+<stop offset="1" stop-color="#6652CF" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="clip0_43_2">
+<rect width="1280" height="720" fill="white" transform="translate(-157 -208)"/>
+</clipPath>
+<clipPath id="clip1_43_2">
+<rect width="1280" height="720" fill="white" transform="translate(-157 -208)"/>
+</clipPath>
+</defs>
+</svg>

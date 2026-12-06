@@ -1,8 +1,7 @@
 import './style.css';
-import { ROCKET, PLAYER, PARTS, MONSTERS, GEMS, zoneAt } from './data.js';
-import { ROCKET_SVG } from './icons.js';
-import { state, save, resetProgress } from './state.js';
-import { dropCarriedArtifact } from './artifacts.js';
+import { ROCKET, PLAYER, PARTS, MONSTERS, GEMS } from './data.js';
+import { state, save, resetProgress, currentLevel } from './state.js';
+import { dropCarriedArtifact, installCarriedArtifact } from './artifacts.js';
 import { createOcean } from './ocean.js';
 import { createHud } from './hud.js';
 import { createRocket } from './rocket.js';
@@ -15,8 +14,8 @@ const canvas = $('#world'), ctx = canvas.getContext('2d');
 const toggle = $('#view-toggle'), interactBtn = $('#interact'), attackBtn = $('#attack');
 const keys = new Set();
 let pointerAim = null;
-let blackoutPending = false;
 const attackingPointers = new Set();
+let blackoutPending = false;
 
 function clearAttackInput() {
   attackingPointers.clear();
@@ -31,18 +30,22 @@ const story = createStory();
 const tutorial = createTutorial({
   onStart: () => { clearAttackInput(); keys.clear(); rocket.view.locked = true; },
   onEnd: () => { rocket.view.locked = false; },
+  onStep: view => rocket.turnTo(view),
 });
-story.start();
+const maybeTour = () => {
+  if (tutorial.seen() || state.view !== 'rocket' || rocket.debriefOpen) return;
+  rocket.turnTo('dashboard'); setTimeout(() => state.view === 'rocket' && !story.open && tutorial.start(), 700);
+};
 
 // Game events -> sound and feedback.
 function handle(type, data) {
   switch (type) {
     case 'swing': audio.play('swing', { volume: .5 }); break;
     case 'hit': audio.play('hit', { volume: .6 }); break;
-    case 'hurt': audio.play('hurt', { volume: .7, throttle: .25 }); document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); break;
-    case 'defeat': audio.play('wounded', { volume: .5 }); break;
     case 'monster-attack': audio.creature(data, 'attack'); break;
     case 'monster-hurt': audio.creature(data, 'hurt'); break;
+    case 'hurt': audio.play('hurt', { volume: .7, throttle: .25 }); document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); break;
+    case 'defeat': audio.play('wounded', { volume: .5 }); break;
     case 'creature': audio.play(data, { volume: .45, throttle: 4 }); break;
     case 'sighted': audio.play('photo', { volume: .6 }); if (data === 'listener') audio.play('boss', { volume: .55 }); hud.flash(`<span class="snap">▣</span> ${MONSTERS[data].name}`); break;
     case 'gem': audio.play('confirm', { volume: .35, throttle: .1 }); break;
@@ -53,6 +56,8 @@ function handle(type, data) {
     case 'refill': audio.play('airlock', { volume: .6 }); audio.refillHiss(data); break;
     case 'installed': audio.play('lock'); setTimeout(() => audio.play('repaired'), 450); hud.flash('✦'); break;
     case 'blackout': blackout(); break;
+    case 'go-outside': setView('ocean'); break;
+    case 'debrief-closed': audio.play('confirm', { volume: .4 }); break;
     case 'reset': resetProgress(); tutorial.reset(); location.reload(); break;
   }
 }
@@ -64,22 +69,34 @@ function setView(view) {
   const inside = view === 'rocket';
   $('#tip').classList.remove('show');
   document.body.dataset.view = view;
-  toggle.innerHTML = inside ? '↗' : ROCKET_SVG;
-  toggle.setAttribute('aria-label', inside ? 'Leave the rocket' : 'Enter the rocket');
-  toggle.title = toggle.getAttribute('aria-label');
+  syncToggle();
   if (inside) {
-    rocket.enter(); audio.setLoop('rocket'); audio.setMusic('harbor');
-    hud.clearLost();
-    if (!blackoutPending) audio.radio('return', { throttle: 90 });
-    if (!tutorial.seen()) { rocket.turnTo(90); setTimeout(() => state.view === 'rocket' && tutorial.start(), 700); }
+    // Bringing the level's part home clears the level: install it and show the debrief.
+    const level = currentLevel();
+    let cleared = null;
+    if (installCarriedArtifact()) {
+      cleared = level;
+      handle('installed');
+      ocean.loadLevel(currentLevel());   // the window now looks out on the next level
+    }
+    rocket.enter({ cleared }); audio.setLoop('rocket');
+    maybeTour();
   } else {
     tutorial.end();
-    rocket.leave(); audio.setLoop('shallows'); audio.setMusic(null); lastZone = 'shallows'; audio.play('splash', { volume: .5 });
-    audio.radio('shallows', { throttle: Infinity });
+    if (ocean.level !== currentLevel()) ocean.loadLevel(currentLevel());
+    rocket.leave(); audio.setLoop('ocean'); audio.play('splash', { volume: .5 });
     const p = state.player; p.x = ROCKET.x; p.y = ROCKET.y + ROCKET.hatch - 30; p.vx = p.vy = 0; p.heading = 180;
   }
 }
 
+function syncToggle() {
+  const inside = state.view === 'rocket';
+  toggle.textContent = inside ? '↗' : '⌂';
+  toggle.setAttribute('aria-label', inside ? 'Go outside' : 'Return to the submersible');
+  toggle.title = toggle.getAttribute('aria-label');
+}
+
+// A blackout drops whatever part you carried where you fell; it waits there to be recovered.
 function blackout() {
   if (blackoutPending) return;
   blackoutPending = true;
@@ -99,16 +116,16 @@ function blackout() {
   }, 2400);
 }
 
+// The submersible can be reached from anywhere in a level; it resets oxygen.
 function tryEnter() {
-  if (blackoutPending) return;
-  if (state.view !== 'ocean') return setView('ocean');
-  if (ocean.nearHatch()) return setView('rocket');
-  handle('denied'); toggle.classList.remove('denied'); void toggle.offsetWidth; toggle.classList.add('denied');
+  if (blackoutPending || tutorial.open) return;
+  if (state.view !== 'ocean') { if (!rocket.debriefOpen) setView('ocean'); return; }
+  setView('rocket');
 }
 
 function interact() {
-  if (blackoutPending) return;
-  if (state.view === 'rocket') { if (!rocket.install()) setView('ocean'); return; }
+  if (blackoutPending || tutorial.open) return;
+  if (state.view === 'rocket') { if (rocket.debriefOpen) document.querySelector('#debrief-close').click(); else setView('ocean'); return; }
   const result = ocean.interact();
   if (result === 'enter') setView('rocket');
 }
@@ -130,6 +147,10 @@ addEventListener('keydown', e => {
   }
   keys.add(k);
   if (e.repeat) return;
+  if (state.view === 'rocket' && !rocket.debriefOpen) {
+    if (k === 'a' || k === 'arrowleft') return rocket.step(-1);
+    if (k === 'd' || k === 'arrowright') return rocket.step(1);
+  }
   if (k === 'm') { state.mapOpen = !state.mapOpen; if (state.mapOpen) clearAttackInput(); }
   else if (k === 'escape') state.mapOpen = false;
   else if (k === 'e' || k === 'enter') interact();
@@ -168,7 +189,6 @@ attackBtn.addEventListener('pointerdown', e => {
 for (const control of [canvas, attackBtn]) control.addEventListener('lostpointercapture', e => attackingPointers.delete(e.pointerId));
 // Retain keyboard activation of the button without doubling pointer attacks.
 attackBtn.addEventListener('click', e => { if (e.detail === 0 && !state.mapOpen) ocean.attack(); });
-$('#hatch').addEventListener('click', () => setView('ocean'));
 
 // Hover tooltips for anything with data-tip.
 const tip = $('#tip');
@@ -229,15 +249,18 @@ function frame(now) {
   aimAtPointer();
   if (state.view === 'ocean' && !state.mapOpen && (attackingPointers.size || keys.has(' ') || keys.has('j'))) ocean.attack();
   if (state.view === 'ocean') ocean.render(ctx, camera());
-  else rocket.update(dt, keys);
+  else rocket.update(dt);
   hud.update(dt, rocket.view);
-  interactBtn.classList.toggle('ready', state.view === 'rocket' ? !!state.progress.carriedPart : ocean.nearPart() || ocean.nearHatch());
-  toggle.classList.toggle('ready', state.view === 'rocket' || ocean.nearHatch());
+  interactBtn.classList.toggle('ready', state.view === 'ocean' && (ocean.nearPart() || ocean.nearHatch()));
+  toggle.classList.toggle('ready', state.view === 'rocket' ? !rocket.debriefOpen : ocean.nearHatch() || !!state.progress.carriedPart || state.player.o2 < 25);
 }
 
-document.body.dataset.view = 'ocean';
-toggle.innerHTML = ROCKET_SVG;
-audio.setLoop('shallows');
+// The game opens aboard the submersible.
+document.body.dataset.view = 'rocket';
+syncToggle();
+rocket.enter();
+audio.setLoop('rocket');
+story.start(maybeTour);
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.

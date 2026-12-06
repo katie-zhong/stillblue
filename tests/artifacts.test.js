@@ -65,11 +65,11 @@ test('all three parts can be recovered and installed in order', () => {
 });
 
 test('older and invalid artifact save fields restore safely', async () => {
-  storage.set('stillblue-2d-v1', JSON.stringify({ installed: [PARTS[0].id] }));
+  storage.set('stillblue-2d-v2', JSON.stringify({ installed: [PARTS[0].id] }));
   let progress = (await reload()).state.progress;
   assert.equal(progress.carriedPart, null);
   assert.deepEqual(progress.droppedParts, {});
-  storage.set('stillblue-2d-v1', JSON.stringify({
+  storage.set('stillblue-2d-v2', JSON.stringify({
     installed: [PARTS[0].id, PARTS[0].id, 'unknown'],
     carriedPart: PARTS[2].id,
     droppedParts: { [PARTS[1].id]: { x: -1, y: 50 } },

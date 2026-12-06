@@ -10,44 +10,63 @@
     <main id="game" aria-label="Stillblue game">
       <canvas id="world"></canvas>
 
-      <!-- Rocket interior: stations are placed around a 360° room by src/rocket.js -->
-      <section id="rocket" hidden aria-label="Rocket interior">
-        <div id="pano">
-          <div class="station" data-station="window">
-            <div class="porthole"><canvas id="window-view" aria-label="Outside view"></canvas></div>
-          </div>
-
-          <div class="station panel" data-station="dashboard" aria-label="Status dashboard">
-            <div class="gauges">
-              <div class="ring" id="dash-o2" data-tip="O₂"><b>100</b><span>O₂</span></div>
-              <div class="ring" id="dash-hp" data-tip="Health"><b>100</b><span>♥</span></div>
+      <!-- Submersible interior: Figma room views placed side by side by src/rocket.js. Overlay
+           positions are percentages of each view's artwork. -->
+      <section id="rocket" hidden aria-label="Submersible interior">
+        <div id="views">
+          <div class="view" data-view="central">
+            <div class="scene" style="--ar: 1280 / 718"><img class="bg" id="central-bg" alt="" draggable="false">
+              <button id="go-out" class="door" aria-label="Go outside" title="Go outside"><span>↗</span></button>
+              <div id="level-dots" aria-hidden="true"></div>
             </div>
-            <div class="row" id="dash-parts" aria-label="Ship parts"></div>
-            <div class="row task" id="dash-task" aria-label="Next task"></div>
-            <button id="install" hidden aria-label="Install part" title="Install part">⤓</button>
-            <div class="row stats">
-              <span data-tip="Gems">◇ <b id="dash-gems">0</b></span>
-              <span data-tip="Creatures seen">▣ <b id="dash-seen">0</b></span>
-              <span data-tip="Blackouts">↺ <b id="dash-blackouts">0</b></span>
+          </div>
+          <div class="view" data-view="window">
+            <div class="scene"><img class="bg" src="/art/rooms/window.jpg" alt="" draggable="false">
+              <canvas id="window-view" aria-label="Outside view"></canvas>
             </div>
-            <button id="reset" aria-label="Erase progress" title="Erase progress">⌫</button>
           </div>
-
-          <div class="station panel" data-station="cabinet" aria-label="Trophy cabinet">
-            <div class="shelves" id="cabinet-items"></div>
+          <div class="view" data-view="photos">
+            <div class="scene"><img class="bg" src="/art/rooms/photos.jpg" alt="" draggable="false"><div id="photo-items"></div></div>
           </div>
-
-          <div class="station panel" data-station="photos" aria-label="Creature photos">
-            <div class="photo-grid" id="photo-items"></div>
+          <div class="view" data-view="cabinet">
+            <div class="scene"><img class="bg" src="/art/rooms/cabinet.jpg" alt="" draggable="false"><div id="cabinet-items"></div>
+              <div class="caption" id="cabinet-caption"></div></div>
           </div>
-
-          <div class="station" data-station="hatch">
-            <button class="hatch" id="hatch" aria-label="Leave the rocket" title="Leave the rocket">↗</button>
+          <div class="view" data-view="machines">
+            <div class="scene"><img class="bg" src="/art/rooms/machines.jpg" alt="" draggable="false"><div id="machine-items"></div>
+              <div class="caption" id="machine-caption"></div></div>
+          </div>
+          <div class="view" data-view="dashboard">
+            <div class="scene"><img class="bg" src="/art/rooms/dashboard.jpg" alt="" draggable="false">
+              <div class="screen" id="dash-screen">
+                <div class="screen__level" id="dash-level"></div>
+                <div class="screen__bars">
+                  <div class="bar" id="dash-o2" data-tip="O₂"><span>O₂</span><div><i></i></div></div>
+                  <div class="bar" id="dash-hp" data-tip="Health"><span>♥</span><div><i></i></div></div>
+                </div>
+                <div class="screen__task" id="dash-task"></div>
+              </div>
+              <button id="reset" aria-label="Erase progress" title="Erase progress">⌫</button>
+            </div>
           </div>
         </div>
         <button class="pan" id="pan-left" aria-label="Turn left">‹</button>
         <button class="pan" id="pan-right" aria-label="Turn right">›</button>
         <div id="refill" aria-live="polite"><div class="tank"><i></i></div><b>+0</b><span>O₂</span></div>
+
+        <!-- Shown after a level's part is brought back aboard. -->
+        <section id="debrief" hidden role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+          <div class="debrief__card">
+            <div class="debrief__check">✓</div>
+            <h2 id="debrief-title"></h2>
+            <div class="debrief__row" id="debrief-gems" aria-label="Gems collected"></div>
+            <div class="debrief__row debrief__monsters" id="debrief-monsters" aria-label="Monsters encountered"></div>
+            <div class="debrief__row" aria-label="Oxygen reset">
+              <div class="ring" id="debrief-o2"><b>0</b><span>O₂</span></div>
+            </div>
+            <button id="debrief-close" aria-label="Continue" title="Continue">↵</button>
+          </div>
+        </section>
       </section>
 
       <div id="hud">

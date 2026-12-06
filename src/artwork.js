@@ -1,43 +1,34 @@
-// Locally downloaded vector layers from the Stillblue Mockups v4 Figma scenes.
+// Level backgrounds: vector layers exported from the FINAL GRAPHICS page in Figma,
+// without the painted rocket (the game draws its own). [file, x, y, w, h, motion]
 export const sceneSpecs = {
   shallows: {
-    fallback: '#062b3a',
+    fallback: '#0d4f5c',
     layers: [
-      ['shallows-base.svg', 0, 0, 1280, 720, 'base'],
-      ['shallows-far-reef.svg', 0, 225, 1280, 360, 'far'],
-      ['shallows-midground.svg', 0, 203, 1280, 406, 'mid'],
-      ['shallows-artifact.svg', 788, 291, 101, 112, 'glow'],
-      ['shallows-coral-left.svg', 170, 370, 105, 131, 'sway-left'],
-      ['shallows-coral-right.svg', 1050, 423, 69, 70, 'sway-right'],
-      ['shallows-frond.svg', 121, 401, 57, 91, 'sway-left'],
-      ['shallows-fish.svg', 704, 120, 16, 6, 'fish'],
-      ['shallows-fish.svg', 678, 145, 16, 6, 'fish'],
-      ['shallows-fish.svg', 738, 156, 16, 6, 'fish'],
+      ['shallows-seabed.svg', 0, 0, 1280, 720, 'base'],
+      ['shallows-reef.svg', 0, 0, 1280, 659, 'far'],
+      ['shallows-coral.svg', 20, 23, 1157, 471, 'mid'],
+      ['shallows-light.svg', 0, 0, 1280, 720, 'light'],
     ],
   },
   wreckage: {
-    fallback: '#102c32',
+    fallback: '#1f3b3a',
     layers: [
-      ['wreck-water.svg', 0, 0, 1280, 720, 'base'],
-      ['wreck-distance.svg', 0, 255, 1280, 279, 'far'],
-      ['wreck-ribs.svg', 86, 94, 1194, 423, 'mid'],
-      ['wreck-seabed.svg', 0, 447, 1280, 148, 'mid'],
-      ['wreck-beacon.svg', 623, 368, 145, 158, 'glow'],
-      ['wreck-foreground.svg', 0, 483, 1280, 237, 'front'],
+      ['wreck-seabed.svg', 0, 0, 1280, 720, 'base'],
+      ['wreck-hull.svg', 99.7, 0, 662, 521, 'far'],
+      ['wreck-ribs.svg', 164, 36.8, 386, 335, 'mid'],
+      ['wreck-debris.svg', 114.5, 76.5, 956, 390, 'mid'],
+      ['wreck-light.svg', 0, 0, 1280, 720, 'light'],
     ],
   },
   deep: {
     fallback: '#06172d',
     layers: [
-      ['deep-base.svg', 0, 0, 1280, 720, 'base'],
-      ['deep-arch.svg', 0, 0, 1280, 584, 'far'],
-      ['deep-ledges.svg', 0, 0, 1280, 556, 'mid'],
-      ['deep-boss.svg', 575, 250, 218, 136, 'glow'],
-      ['deep-ledge-coral.svg', 40, 548, 318, 55, 'front'],
-      ['deep-coral-tall.svg', 74, 402, 85, 147, 'sway-left'],
-      ['deep-coral-mid.svg', 145, 461, 72, 103, 'sway-right'],
-      ['deep-coral-low.svg', 220, 490, 57, 71, 'sway-left'],
-      ['deep-coral-mid.svg', 979, 480, 72, 103, 'sway-right'],
+      ['deep-terraces.svg', 0, 0, 1280, 720, 'base'],
+      ['deep-chasm.svg', 381, 107.5, 646, 343, 'far'],
+      ['deep-boss.svg', 574, 195.2, 346, 182, 'drift'],
+      ['deep-growth.svg', 157, 208, 1065, 265, 'mid'],
+      ['deep-jellyfish.svg', 122, 116.9, 1107, 275, 'bob'],
+      ['deep-light.svg', 0, 0, 1280, 720, 'light'],
     ],
   },
 };
@@ -46,7 +37,7 @@ const images = new Map();
 for (const scene of Object.values(sceneSpecs)) for (const [file] of scene.layers) {
   if (images.has(file)) continue;
   const image = new Image();
-  image.src = `/art/${file}`;
+  image.src = `/art/levels/${file}`;
   images.set(file, image);
 }
 
@@ -54,46 +45,43 @@ let activeZone = null;
 let previousZone = null;
 let transitionStarted = 0;
 
-function drawScene(ctx, scene, width, height, time, alpha) {
+// The scene is drawn larger than the screen and slides with the camera, so the
+// seabed drifts by as the player swims. `pan` is the camera offset in -1..1.
+function drawScene(ctx, scene, width, height, time, alpha, pan) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = scene.fallback;
   ctx.fillRect(0, 0, width, height);
 
-  const zoom = 1.035 + ((time % 12) / 12) * 0.135;
+  const zoom = 1.45 + Math.sin(time * .05) * .03;
   const scale = Math.max(width / 1280, height / 720) * zoom;
-  const drift = (time % 12) / 12;
-  ctx.translate((width - 1280 * scale) / 2 + drift * 28 * scale, (height - 720 * scale) / 2 - drift * 14 * scale);
+  const spareX = 1280 * scale - width, spareY = 720 * scale - height;
+  ctx.translate(-spareX / 2 - pan.x * spareX / 2, -spareY / 2 - pan.y * spareY / 2);
   ctx.scale(scale, scale);
 
   for (const [file, x, y, w, h, motion] of scene.layers) {
     const image = images.get(file);
     if (!image?.complete || !image.naturalWidth) continue;
-    let drawX = x;
+    let drawX = x, drawY = y;
     ctx.save();
-    if (motion === 'sway-left' || motion === 'sway-right') {
-      const phase = time * 2 * Math.PI / 12 + x * .01;
-      ctx.translate(x + w / 2, y + h);
-      ctx.rotate(Math.sin(phase) * .035);
-      ctx.translate(-x - w / 2, -y - h);
-    } else if (motion === 'fish') {
-      drawX += Math.sin(time * .45 + y) * 5;
-    }
-    ctx.drawImage(image, drawX, y, w, h);
+    if (motion === 'drift') drawX += Math.sin(time * .12) * 26;
+    else if (motion === 'bob') drawY += Math.sin(time * .8) * 4;
+    else if (motion === 'light') ctx.globalAlpha *= .85 + Math.sin(time * .5) * .15;
+    ctx.drawImage(image, drawX, drawY, w, h);
     ctx.restore();
   }
   ctx.restore();
 }
 
-export function drawArtwork(ctx, zone, width, height, time) {
-  const zoneKey = sceneSpecs[zone] ? zone : 'shallows';
-  if (zoneKey !== activeZone) {
+export function drawArtwork(ctx, level, width, height, time, pan = { x: 0, y: 0 }) {
+  const key = sceneSpecs[level] ? level : 'shallows';
+  if (key !== activeZone) {
     previousZone = activeZone;
-    activeZone = zoneKey;
+    activeZone = key;
     transitionStarted = time;
   }
   const progress = previousZone ? Math.min(1, Math.max(0, (time - transitionStarted) / 1.2)) : 1;
-  if (previousZone && progress < 1) drawScene(ctx, sceneSpecs[previousZone], width, height, time, 1 - progress);
-  drawScene(ctx, sceneSpecs[activeZone], width, height, time, progress);
+  if (previousZone && progress < 1) drawScene(ctx, sceneSpecs[previousZone], width, height, time, 1 - progress, pan);
+  drawScene(ctx, sceneSpecs[activeZone], width, height, time, progress, pan);
   if (progress >= 1) previousZone = null;
 }

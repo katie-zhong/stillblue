@@ -26,6 +26,7 @@ async function encounter(type) {
   await oceanModule.evaluate();
   const events = [];
   const ocean = oceanModule.namespace.createOcean((name, value) => events.push([name, value]));
+  ocean.loadLevel(data.LEVELS.find(level => level.monsters.includes(type)));   // creatures live in their own level
   ocean.rocks.length = 0;
   for (const monster of ocean.monsters) { monster.mode = 'gone'; monster.t = 1000; }
   const player = stateModule.state.player;

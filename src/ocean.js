@@ -1,6 +1,6 @@
 // Top-down ocean: simulation and rendering. Emits events for sound and HUD reactions.
-import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, zoneAt, rng, pointInZone } from './data.js';
-import { state, save, markExplored, nextPart } from './state.js';
+import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, LEVELS, rng, pointAround } from './data.js';
+import { state, save, markExplored, currentLevel, levelPart, levelProgress } from './state.js';
 import { artifactPosition, pickupArtifact } from './artifacts.js';
 import { drawImage, drawSprite } from './sprites.js';
 import { drawArtwork } from './artwork.js';
@@ -14,34 +14,42 @@ const SEE_RANGE = 380;
 const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createOcean(emit) {
-  const r = rng(7);
-  // Rocks: solid obstacles, kept clear of the rocket and objectives.
-  const keepClear = [{ x: ROCKET.x, y: ROCKET.y, r: 260 }, ...PARTS.map(p => ({ x: p.x, y: p.y, r: 90 }))];
-  const rocks = [];
-  while (rocks.length < 160) {
-    const x = r() * WORLD.w, y = r() * WORLD.h, rad = 18 + r() * 46;
-    if (keepClear.some(k => Math.hypot(x - k.x, y - k.y) < k.r + rad)) continue;
-    rocks.push({ x, y, r: rad, tint: r() });
-  }
-  const kelp = Array.from({ length: 220 }, () => ({ x: r() * WORLD.w, y: r() * WORLD.h, h: 20 + r() * 40, phase: r() * TAU }));
+  // Each level builds its own seabed: rocks, kelp, gems and creatures.
+  const rocks = [], kelp = [], gems = [], monsters = [], hazards = [];
+  let level = null;
 
-  const gems = [];
-  for (const [type, def] of Object.entries(GEMS)) {
-    for (let i = 0; i < def.count; i++) {
-      let p; do { p = pointInZone(r, def.zone); } while (rocks.some(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 20));
-      gems.push({ id: `${type}-${i}`, type, x: p.x, y: p.y, dropped: false, taken: state.progress.collected.includes(`${type}-${i}`) });
+  function loadLevel(def) {
+    level = def;
+    const r = rng(7 + LEVELS.indexOf(def) * 101);
+    const part = PARTS.find(p => p.id === def.part);
+    const keepClear = [{ x: ROCKET.x, y: ROCKET.y, r: 260 }, { x: part.x, y: part.y, r: 90 }];
+    rocks.length = kelp.length = gems.length = monsters.length = 0;
+    while (rocks.length < 150) {
+      const x = r() * WORLD.w, y = r() * WORLD.h, rad = 18 + r() * 46;
+      if (keepClear.some(k => Math.hypot(x - k.x, y - k.y) < k.r + rad)) continue;
+      rocks.push({ x, y, r: rad, tint: r() });
     }
-  }
+    for (let i = 0; i < 200; i++) kelp.push({ x: r() * WORLD.w, y: r() * WORLD.h, h: 20 + r() * 40, phase: r() * TAU });
 
-  const monsters = [];
-  for (const [type, def] of Object.entries(MONSTERS)) {
-    for (let i = 0; i < def.count; i++) {
-      const p = pointInZone(r, def.zone);
-      monsters.push({ type, def, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: def.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, hurtT: 0, facing: 0, faceLeft: false, lift: 0, aim: 0, side: r() < .5 ? 1 : -1, seed: r() * 10, wasClose: false });
+    const g = GEMS[def.gem];
+    for (let i = 0; i < g.count; i++) {
+      let p; do { p = pointAround(r, 260, 1900); } while (rocks.some(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 20));
+      const id = `${def.gem}-${i}`;
+      gems.push({ id, type: def.gem, x: p.x, y: p.y, dropped: false, taken: state.progress.collected.includes(id) });
     }
+    for (const type of def.monsters) {
+      const mdef = MONSTERS[type];
+      for (let i = 0; i < mdef.count; i++) {
+        const p = pointAround(r, 420, 1900);
+        monsters.push({ type, def: mdef, x: p.x, y: p.y, homeX: p.x, homeY: p.y, hp: mdef.hp, mode: 'wander', t: 0, tx: p.x, ty: p.y, flash: 0, hurtT: 0, facing: 0, faceLeft: false, lift: 0, aim: 0, side: r() < .5 ? 1 : -1, seed: r() * 10, wasClose: false });
+      }
+    }
+    hazards.length = 0;
+    floaters.length = 0;
   }
 
   const floaters = [];      // damage numbers and pickups
+  loadLevel(currentLevel());
   const addFloater = (x, y, text, color, big = false) => floaters.push({ x, y, text, color, t: 0, big });
   let rocketThreat = false, savedRocketHealth = state.progress.rocketHealth;
 
@@ -75,9 +83,8 @@ export function createOcean(emit) {
     p.attackCd = Math.max(0, p.attackCd - dt); p.swingT = Math.max(0, p.swingT - dt); p.hurtT = Math.max(0, p.hurtT - dt);
 
     // Oxygen drains faster deeper down; when empty, health drains.
-    const zone = zoneAt(p.x, p.y);
     const before = p.o2;
-    p.o2 = Math.max(0, p.o2 - zone.o2 * dt);
+    p.o2 = Math.max(0, p.o2 - level.o2 * dt);
     for (const mark of [50, 25, 10]) if (before > mark && p.o2 <= mark) emit('o2', mark);
     if (before > 0 && p.o2 === 0) emit('o2-empty');
     if (p.o2 === 0) hurtPlayer(PLAYER.suffocate * dt, null, true);
@@ -87,6 +94,7 @@ export function createOcean(emit) {
       if (g.taken || Math.hypot(g.x - p.x, g.y - p.y) > 34) continue;
       g.taken = true;
       state.progress.gems[g.type] += 1;
+      levelProgress(level).gems += 1;
       if (!g.dropped) state.progress.collected.push(g.id);
       addFloater(g.x, g.y - 10, '+1', GEMS[g.type].color);
       emit('gem', g.type); save();
@@ -142,10 +150,9 @@ export function createOcean(emit) {
     const seen = state.progress.seen[m.type] || (state.progress.seen[m.type] = { first: Date.now(), defeated: 0 });
     seen.defeated += 1;
     emit('defeat', m.type);
-    // Defeated creatures sometimes leave a gem from their zone.
+    // Defeated creatures sometimes leave a gem from this level.
     if (Math.random() < 0.6) {
-      const type = Object.keys(GEMS).find(k => GEMS[k].zone === m.def.zone);
-      gems.push({ id: `drop-${Date.now()}`, type, x: m.x, y: m.y, dropped: true });
+      gems.push({ id: `drop-${Date.now()}`, type: level.gem, x: m.x, y: m.y, dropped: true });
     }
     save();
   }
@@ -153,7 +160,6 @@ export function createOcean(emit) {
   // ---------- creature attacks ----------
   // Hazards are things an attack leaves in the water: rings (shockwaves / landing splashes),
   // bolts (projectiles) and beams. Each hurts the player at most once.
-  const hazards = [];
   const hazard = h => hazards.push({ t: 0, hit: false, ...h });
   const bolt = (m, a, speed, r, dmg, color) => hazard({ kind: 'bolt', x: m.x, y: m.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r, dmg, color, dur: 2.2 });
   const sfx = m => emit('monster-attack', m.type);
@@ -269,9 +275,12 @@ export function createOcean(emit) {
         m.lift = 0;
       }
       const close = targetable && dist < SEE_RANGE;
-      if (close && !state.progress.seen[m.type]) {
-        state.progress.seen[m.type] = { first: Date.now(), defeated: 0 };
-        save(); emit('sighted', m.type);
+      const lp = levelProgress(level);
+      if (close && !lp.seen.includes(m.type)) {
+        const first = !state.progress.seen[m.type];
+        if (first) state.progress.seen[m.type] = { first: Date.now(), defeated: 0 };
+        lp.seen.push(m.type);
+        save(); if (first) emit('sighted', m.type);
       }
       if (close && !m.wasClose && dist < def.aggro) emit('creature', def.sound);
       m.wasClose = close && dist < def.aggro;
@@ -283,7 +292,7 @@ export function createOcean(emit) {
           speed = def.speed * 0.4;
           if (Math.hypot(m.tx - m.x, m.ty - m.y) < 12) {
             // While the player shelters inside, nearby creatures drift over to the rocket.
-            const curious = !inOcean() && Math.hypot(m.homeX - ROCKET.x, m.homeY - ROCKET.y) < 1000 && Math.random() < 0.5;
+            const curious = !inOcean() && Math.hypot(m.homeX - ROCKET.x, m.homeY - ROCKET.y) < 1300 && Math.random() < 0.6;
             const cx = curious ? ROCKET.x : m.homeX, cy = curious ? ROCKET.y : m.homeY, spread = curious ? 190 : 240;
             const a = Math.random() * TAU, d = curious ? rand(50, spread) : rand(0, spread);
             m.tx = cx + Math.cos(a) * d; m.ty = cy + Math.sin(a) * d;
@@ -374,7 +383,7 @@ export function createOcean(emit) {
     return null;
   }
   const nearHatch = () => Math.hypot(player().x - ROCKET.x, player().y - ROCKET.y) < ROCKET.hatch;
-  const nearPart = () => { const part = nextPart(PARTS); if (!part || state.progress.carriedPart) return false; const pos = artifactPosition(part); return Math.hypot(pos.x - player().x, pos.y - player().y) < 70; };
+  const nearPart = () => { const part = levelPart(); if (!part || state.progress.carriedPart) return false; const pos = artifactPosition(part); return Math.hypot(pos.x - player().x, pos.y - player().y) < 70; };
 
   let exploreT = 0;
   function update(dt, input) {
@@ -397,13 +406,10 @@ export function createOcean(emit) {
     const visible = (x, y, pad) => Math.abs(x - cam.x) * scale < w / 2 + pad * scale && Math.abs(y - cam.y) * scale < h / 2 + pad * scale;
     const t = state.time;
 
-    // The authored scene changes with the same depth zones as the game world.
-    drawArtwork(ctx, zoneAt(cam.x, cam.y).id, w, h, t);
+    // The level's authored scene, sliding gently with the camera.
+    const reach = WORLD.w / 2;
+    drawArtwork(ctx, level.id, w, h, t, { x: Math.max(-1, Math.min(1, (cam.x - ROCKET.x) / reach)), y: Math.max(-1, Math.min(1, (cam.y - ROCKET.y) / reach)) });
     ctx.fillStyle = '#081d2e'; ctx.globalAlpha = .12; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#0a2539'; ctx.globalAlpha = .16; ctx.fillRect(sx(0), sy(0), WORLD.w * scale, WORLD.h * scale); ctx.globalAlpha = 1;
-    for (const [rad, color] of [[1600, '#15485e'], [900, '#1d6b74']]) {
-      ctx.fillStyle = color; ctx.globalAlpha = .12; ctx.beginPath(); ctx.arc(sx(ROCKET.x), sy(ROCKET.y), rad * scale, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-    }
 
     // Drifting particles give a sense of motion.
     ctx.fillStyle = '#c8fff033';
@@ -435,7 +441,7 @@ export function createOcean(emit) {
 
     // Rocket and hatch ring
     const rx = sx(ROCKET.x), ry = sy(ROCKET.y);
-    if (showRocket && !drawImage(ctx, 'rocket', rx, ry, ROCKET.r * 2.4 * scale)) {
+    if (showRocket && !drawImage(ctx, 'rocket', rx, ry, ROCKET.r * 4.2 * scale)) {
       ctx.fillStyle = '#d3dfd3'; ctx.beginPath(); ctx.ellipse(rx, ry, ROCKET.r * .7 * scale, ROCKET.r * scale, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#d07d69';
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(rx + s * ROCKET.r * .6 * scale, ry + ROCKET.r * .4 * scale); ctx.lineTo(rx + s * ROCKET.r * 1.05 * scale, ry + ROCKET.r * 1.05 * scale); ctx.lineTo(rx + s * ROCKET.r * .3 * scale, ry + ROCKET.r * .85 * scale); ctx.fill(); }
@@ -447,7 +453,7 @@ export function createOcean(emit) {
     }
 
     // Current part
-    const part = nextPart(PARTS);
+    const part = levelPart();
     const partPos = part && artifactPosition(part);
     if (part && !state.progress.carriedPart && visible(partPos.x, partPos.y, 60)) {
       const bob = Math.sin(t * 2) * 4;
@@ -571,7 +577,8 @@ export function createOcean(emit) {
 
     // Darkness closes in with depth.
     if (vignette) {
-      const p = player(), depth = Math.min(1, Math.max(0, (Math.hypot(p.x - ROCKET.x, p.y - ROCKET.y) - 700) / 1300));
+      const p = player(), base = LEVELS.indexOf(level) * .25;
+      const depth = Math.min(1, base + Math.max(0, (Math.hypot(p.x - ROCKET.x, p.y - ROCKET.y) - 700) / 1300) * .5);
       const g = ctx.createRadialGradient(sx(p.x), sy(p.y), (420 - depth * 220) * scale, sx(p.x), sy(p.y), Math.max(w, h) * .75);
       g.addColorStop(0, 'rgba(2,10,20,0)'); g.addColorStop(1, `rgba(2,10,20,${0.35 + depth * 0.55})`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -584,5 +591,16 @@ export function createOcean(emit) {
     ctx.moveTo(x, y - s * 1.4); ctx.lineTo(x + s * k, y); ctx.lineTo(x, y + s * 1.4); ctx.lineTo(x - s * k, y); ctx.closePath(); ctx.fill();
   }
 
-  return { update, render, aim, attack, interact, nearHatch, nearPart, monsters, gems, rocks };
+  // While the player shelters, a few of this level's creatures come to look in the window.
+  function gatherAtWindow() {
+    const near = monsters.filter(m => m.mode === 'wander')
+      .sort((a, b) => Math.hypot(a.x - ROCKET.x, a.y - ROCKET.y) - Math.hypot(b.x - ROCKET.x, b.y - ROCKET.y)).slice(0, 3);
+    near.forEach((m, i) => {
+      const side = i % 2 ? 1 : -1;
+      m.x = ROCKET.x + side * rand(260, 420); m.y = ROCKET.y + rand(-200, 160);
+      m.tx = ROCKET.x + side * rand(110, 220); m.ty = ROCKET.y + rand(-160, 120);
+    });
+  }
+
+  return { update, render, gatherAtWindow, aim, attack, interact, nearHatch, nearPart, loadLevel, get level() { return level; }, monsters, gems, rocks };
 }
