@@ -4,7 +4,7 @@ import * as audio from './audio.js';
 
 // focus: point in the 1280×720 scene the camera drifts toward; zoom: [start, end].
 const SHOTS = [
-  { scene: 'shallows', focus: [640, 300], zoom: [1, 1.08], line: '<span class="title">Stillblue</span>' },
+  { image: '/art/stillblue-logo.png', line: '<span class="story__logo-name">Stillblue</span>' },
   { scene: 'shallows', focus: [838, 347], zoom: [1.5, 1.75], line: '<span class="glyphs"><i>◆</i> → <i>⌂</i></span>' },
   { scene: 'deep', focus: [684, 318], zoom: [1.3, 1.6], line: 'Something knocked.', sound: 'hullKnocks' },
   { scene: 'wreckage', focus: [695, 447], zoom: [1.6, 1.9], line: 'A signal. Ours.' },
@@ -15,6 +15,14 @@ const pct = (v, of) => `${(v / of) * 100}%`;
 function buildShot(shot) {
   const frame = document.createElement('div');
   frame.className = 'story__frame';
+  if (shot.image) {
+    const logo = document.createElement('img');
+    logo.src = shot.image;
+    logo.alt = '';
+    logo.className = 'story__logo';
+    frame.append(logo);
+    return frame;
+  }
   const scene = document.createElement('div');
   scene.className = 'story__scene';
   scene.style.background = sceneSpecs[shot.scene].fallback;

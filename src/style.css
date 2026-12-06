@@ -135,6 +135,8 @@ figure:hover b { opacity: 1; }
 .story__stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 45%, #020c15cc 100%), linear-gradient(180deg, transparent 60%, #020c15aa); }
 .story__frame { position: absolute; inset: 0; overflow: hidden; animation: shot-in 1.3s ease both; }
 .story__frame.out { animation: shot-out 1.3s ease both; }
+.story__logo { width: 100%; height: 100%; display: block; object-fit: contain; background: #071d38; }
+.story__logo-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .story__scene { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(56.25vw, 100vh); translate: -50% -50%; animation: push 14s cubic-bezier(.3,0,.2,1) both; }
 .story__scene .layer { position: absolute; display: block; pointer-events: none; }
 .layer.far { animation: drift 16s ease-in-out infinite alternate; --d: 10px; }
