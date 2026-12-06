@@ -1,7 +1,7 @@
 // Top-down ocean: simulation and rendering. Emits events for sound and HUD reactions.
 import { WORLD, ROCKET, PLAYER, MONSTERS, GEMS, PARTS, zoneAt, rng, pointInZone } from './data.js';
 import { state, save, markExplored, nextPart } from './state.js';
-import { drawImage } from './sprites.js';
+import { drawImage, drawSprite } from './sprites.js';
 import { drawArtwork } from './artwork.js';
 
 const TAU = Math.PI * 2;
